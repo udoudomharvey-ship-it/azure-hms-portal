@@ -1,0 +1,7 @@
+name = "azure-hms-mailer"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+FROM_EMAIL = "billing@yourdomain.com"
+DEFAULT_OWNER_EMAIL = "udoudomharvey@gmail.com"
