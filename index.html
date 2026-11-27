@@ -3,950 +3,654 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AzureCare Cloud | Microsoft Azure Enterprise HMS Hosting</title>
-  <!-- Tailwind CSS via CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Inter Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            azure: {
-              50: '#f0f7ff',
-              100: '#e0effe',
-              500: '#0078D4',
-              600: '#0062ad',
-              700: '#004c87',
-              900: '#0a192f',
-            }
-          }
-        }
-      }
+  <title>AzureCare Cloud — HMS Infrastructure & Billing Portal</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a30;
+      --surface-2: #18223f;
+      --border: #26345d;
+      --text: #eef2ff;
+      --muted: #9aa7cc;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
     }
-  </script>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(18, 26, 48, 0.92);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .nav-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: 0.15s ease;
+    }
+    .nav-btn:hover, .nav-btn.active {
+      color: var(--text);
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .page { display: none; }
+    .page.active { display: block; }
+    .hero {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(18, 26, 48, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+    h1 { font-size: 1.8rem; margin-bottom: 10px; }
+    h2 { font-size: 1.3rem; margin-bottom: 12px; }
+    h3 { font-size: 1.05rem; margin-bottom: 8px; }
+    .muted { color: var(--muted); }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .price {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 8px 0 4px;
+    }
+    ul {
+      padding-left: 18px;
+      margin: 10px 0 16px;
+      color: var(--muted);
+    }
+    li { margin-bottom: 6px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #061021;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.15s ease;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn.secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn.success {
+      background: var(--accent-2);
+      color: #052010;
+    }
+    .btn.warn {
+      background: var(--warn);
+      color: #1f1400;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(38, 52, 93, 0.55);
+      font-size: 0.92rem;
+    }
+    .kv-row:last-child { border-bottom: none; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .badge.pending { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge.verified { background: rgba(34, 197, 94, 0.18); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .notice {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border-left: 3px solid var(--accent);
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .invoice-box {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 10px;
+      padding: 24px;
+      margin-top: 18px;
+      display: none;
+    }
+    .invoice-box.visible { display: block; }
+    .invoice-box .muted-dark { color: #475569; font-size: 0.9rem; }
+    @media print {
+      header, nav, .no-print { display: none !important; }
+      body { background: #fff; color: #000; }
+      .invoice-box { display: block !important; border: none; padding: 0; margin: 0; }
+    }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-azure-500 selection:text-white">
-
-  <!-- Toast Notification Container (Replaces alert) -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-  <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex justify-between items-center h-16">
-        <!-- Brand Logo -->
-        <button onclick="navigateTo('plans')" class="flex items-center gap-3 text-left focus:outline-none group">
-          <div class="w-9 h-9 rounded-lg bg-azure-500 flex items-center justify-center text-white shadow-sm group-hover:bg-azure-600 transition">
-            <!-- Cloud Server SVG Icon -->
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
-            </svg>
-          </div>
-          <div>
-            <span class="font-bold text-slate-900 text-lg tracking-tight block leading-none">AzureCare<span class="text-azure-500">Cloud</span></span>
-            <span class="text-[11px] font-medium text-slate-500 tracking-wide uppercase">Enterprise Health Infrastructure</span>
-          </div>
-        </button>
-
-        <!-- View Switcher Navigation -->
-        <nav class="flex items-center gap-1 sm:gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200/80">
-          <button id="nav-plans" onclick="navigateTo('plans')" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-white text-azure-600 shadow-sm">
-            <svg class="w-4 h-4 hidden sm:inline" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-            </svg>
-            Azure Server Plans
-          </button>
-          <button id="nav-payment" onclick="navigateTo('payment')" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:text-slate-900">
-            <svg class="w-4 h-4 hidden sm:inline" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-            </svg>
-            Billing & Checkout
-            <span id="nav-badge" class="bg-azure-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">$510</span>
-          </button>
-        </nav>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>AzureCare Cloud Infrastructure</span>
       </div>
+      <nav>
+        <button class="nav-btn active" data-target="service-page">1. Service Overview</button>
+        <button class="nav-btn" data-target="plans-page">2. Azure Plans</button>
+        <button class="nav-btn" data-target="payment-page">3. Payment & Verification</button>
+      </nav>
     </div>
   </header>
 
-  <!-- MAIN CONTENT WRAPPER -->
-  <main class="flex-grow">
-
-    <!-- ========================================================= -->
-    <!-- VIEW 1: MICROSOFT AZURE HMS PLANS & SERVER CAPABILITIES   -->
-    <!-- ========================================================= -->
-    <section id="view-plans" class="block">
-      <!-- Hero Banner -->
-      <div class="bg-gradient-to-br from-slate-900 via-[#0d2240] to-azure-700 text-white border-b border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
-          <div class="max-w-3xl">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-azure-500/20 border border-azure-400/30 text-azure-100 text-xs font-semibold mb-6">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              Microsoft Azure Certified Healthcare Compute
-            </div>
-            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-5">
-              Dedicated Microsoft Azure Servers Engineered for Hospital Management Systems
-            </h1>
-            <p class="text-slate-300 text-base sm:text-lg leading-relaxed mb-8">
-              Deploy mission-critical Electronic Health Records (EHR), clinical workflows, laboratory diagnostics, and hospital billing on isolated, HIPAA-aligned Microsoft Azure infrastructure with predictable 6-month enterprise licensing.
-            </p>
-            <div class="flex flex-wrap items-center gap-4">
-              <a href="#pricing-section" class="px-6 py-3.5 rounded-xl bg-azure-500 hover:bg-azure-600 text-white font-semibold text-sm shadow-lg shadow-azure-500/25 transition">
-                Compare 6-Month Server Tiers
-              </a>
-              <button onclick="navigateTo('payment')" class="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm transition">
-                Proceed to Subscription Billing →
-              </button>
-            </div>
-          </div>
-
-          <!-- Key SLA Metrics Strip -->
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-14 pt-8 border-t border-white/10">
-            <div>
-              <p class="text-2xl sm:text-3xl font-bold text-white">99.99%</p>
-              <p class="text-xs sm:text-sm text-slate-300 mt-1">Multi-AZ Uptime SLA</p>
-            </div>
-            <div>
-              <p class="text-2xl sm:text-3xl font-bold text-white">AES-256</p>
-              <p class="text-xs sm:text-sm text-slate-300 mt-1">End-to-End PHI Encryption</p>
-            </div>
-            <div>
-              <p class="text-2xl sm:text-3xl font-bold text-white">&lt; 12ms</p>
-              <p class="text-xs sm:text-sm text-slate-300 mt-1">Clinical Database Latency</p>
-            </div>
-            <div>
-              <p class="text-2xl sm:text-3xl font-bold text-white">24/7/365</p>
-              <p class="text-xs sm:text-sm text-slate-300 mt-1">Automated Point-in-Time Backups</p>
-            </div>
-          </div>
+  <main>
+    <!-- PAGE 1: SERVICE DESCRIPTION BEFORE PAYMENT -->
+    <section id="service-page" class="page active">
+      <div class="hero">
+        <h1>Managed Microsoft Azure Hosting for Hospital Management Systems</h1>
+        <p class="muted" style="max-width: 760px;">
+          Purpose-built cloud infrastructure engineered for continuous clinical uptime, encrypted electronic health records (EHR),
+          role-based staff access, and automated recovery across outpatient, pharmacy, laboratory, and billing modules.
+        </p>
+        <div class="actions-row">
+          <button class="btn" onclick="goTo('plans-page')">View Server Pricing & Proceed to Payment</button>
         </div>
       </div>
 
-      <!-- Pricing Section ($510 vs $650 for 6 Months) -->
-      <div id="pricing-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div class="text-center max-w-2xl mx-auto mb-12">
-          <span class="text-azure-600 font-bold text-xs uppercase tracking-wider">Transparent Semi-Annual Infrastructure</span>
-          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-2">Microsoft Azure HMS Server Plans</h2>
-          <p class="text-slate-600 mt-3 text-sm sm:text-base">
-            Fixed 6-month dedicated compute and managed database allocations designed to eliminate unpredictable cloud billing spikes during peak hospital admissions.
+      <div class="grid-3">
+        <div class="card">
+          <h3>Clinical High Availability</h3>
+          <p class="muted">Multi-zone compute redundancy, health probes, and automated failover to keep ward check-ins, lab orders, and admissions online.</p>
+        </div>
+        <div class="card">
+          <h3>Data Security & Encryption</h3>
+          <p class="muted">TLS 1.3 in transit, AES-256 storage encryption, private network isolation, and audit logging for patient and billing records.</p>
+        </div>
+        <div class="card">
+          <h3>Backups & Disaster Recovery</h3>
+          <p class="muted">Scheduled point-in-time database snapshots, off-site replica retention, and rapid restore runbooks against accidental deletion or outages.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>How Subscription & Verification Works</h2>
+        <ul>
+          <li><strong>Step 1 — Select Term & Plan:</strong> Choose the 6-month ($510 USD) or $650 USD Azure HMS server tier.</li>
+          <li><strong>Step 2 — Submit Payment Details:</strong> Pay via Card or Grey USD Bank Transfer and enter your payer email for invoice delivery.</li>
+          <li><strong>Step 3 — Owner Verification Gate:</strong> The portal dispatches a verification notification to the account owner and holds confirmation until payment receipt is verified.</li>
+          <li><strong>Step 4 — Invoice Issuance:</strong> Once confirmed, an official payment invoice is unlocked for immediate download/printing and dispatched to the payer's email.</li>
+        </ul>
+        <button class="btn" onclick="goTo('plans-page')">Continue to Server Plans</button>
+      </div>
+    </section>
+
+    <!-- PAGE 2: MICROSOFT AZURE PRICING -->
+    <section id="plans-page" class="page">
+      <div class="hero">
+        <h1>Microsoft Azure HMS Server Plans</h1>
+        <p class="muted">Dedicated cloud server allocations tailored to Hospital Management System workloads.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Azure HMS Standard (6-Month Term)</h3>
+          <div class="price">$510 <span style="font-size:0.95rem; color:var(--muted); font-weight:400;">USD / 6 months</span></div>
+          <p class="muted">Balanced compute and managed database capacity for clinics and single-facility HMS deployments.</p>
+          <ul>
+            <li>Dedicated Azure Linux/Windows VM + managed relational database</li>
+            <li>Automated daily encrypted backups & 7-day point-in-time recovery</li>
+            <li>HTTPS/TLS security, firewall rules, and uptime monitoring</li>
+            <li>Supports EHR, patient registration, billing, and inventory modules</li>
+          </ul>
+          <button class="btn" onclick="selectPlan('Azure HMS Standard (6-Month Term)', 510, '6 Months')">Select $510 Plan</button>
+        </div>
+
+        <div class="card">
+          <h3>Azure HMS Scale & High-IOPS Tier</h3>
+          <div class="price">$650 <span style="font-size:0.95rem; color:var(--muted); font-weight:400;">USD</span></div>
+          <p class="muted">Higher memory, storage throughput, and redundancy headroom for multi-department or high-concurrency HMS operations.</p>
+          <ul>
+            <li>Expanded vCPU, RAM, and low-latency NVMe/SSD database IOPS</li>
+            <li>Enhanced failover readiness, staging environment support, and audit logs</li>
+            <li>Priority backup retention and performance telemetry alerts</li>
+            <li>Designed for heavy lab/imaging metadata and concurrent ward terminals</li>
+          </ul>
+          <button class="btn" onclick="selectPlan('Azure HMS Scale & High-IOPS Tier', 650, 'Subscription Package')">Select $650 Plan</button>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn secondary" onclick="goTo('service-page')">Back to Service Overview</button>
+      </div>
+    </section>
+
+    <!-- PAGE 3: PAYMENT, OWNER VERIFICATION & INVOICE -->
+    <section id="payment-page" class="page">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Checkout & Payment Submission</h2>
+          <div class="field">
+            <label for="plan-select">Selected Server Plan</label>
+            <select id="plan-select" onchange="syncPlanFromSelect()">
+              <option value="510" data-name="Azure HMS Standard (6-Month Term)" data-term="6 Months">Azure HMS Standard (6-Month Term) — $510 USD</option>
+              <option value="650" data-name="Azure HMS Scale & High-IOPS Tier" data-term="Subscription Package">Azure HMS Scale & High-IOPS Tier — $650 USD</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="payer-name">Payer / Organization Name</label>
+            <input id="payer-name" type="text" placeholder="e.g., St. Jude Medical Center" required />
+          </div>
+
+          <div class="field">
+            <label for="payer-email">Payer Email (for Invoice Delivery)</label>
+            <input id="payer-email" type="email" placeholder="billing@hospital.org" required />
+          </div>
+
+          <div class="field">
+            <label for="admin-email">Owner Verification Email (Receives Payment Alert)</label>
+            <input id="admin-email" type="email" value="harveyudoudom@gmail.com" />
+          </div>
+
+          <div class="field">
+            <label for="pay-method">Payment Method</label>
+            <select id="pay-method" onchange="toggleMethodFields()">
+              <option value="transfer">Bank Transfer (Grey USD Account)</option>
+              <option value="card">Card Payment</option>
+            </select>
+          </div>
+
+          <div id="transfer-box" class="card" style="background: var(--surface-2); margin-bottom: 14px;">
+            <h3>Grey USD Receiving Account</h3>
+            <div class="kv-row"><span>Account Name</span><strong>Server Subscription portal(Harvey Udoudom)</strong></div>
+            <div class="kv-row"><span>Account Number</span><strong>217267941108</strong></div>
+            <div class="kv-row"><span>Bank Name</span><strong>Lead</strong></div>
+            <div class="kv-row"><span>ACH / Wire Routing</span><strong>101019644</strong></div>
+            <div class="kv-row"><span>Account Type</span><strong>Checking</strong></div>
+            <div class="kv-row"><span>Bank Address</span><strong>1801 Main St., Kansas City, MO 64108</strong></div>
+            <div class="field" style="margin-top: 12px; margin-bottom: 0;">
+              <label for="transfer-ref">Transfer Reference / Sender Note</label>
+              <input id="transfer-ref" type="text" placeholder="e.g., GREY-USD-98412" />
+            </div>
+          </div>
+
+          <div id="card-box" class="card" style="background: var(--surface-2); margin-bottom: 14px; display: none;">
+            <h3>Card Details</h3>
+            <div class="field">
+              <label for="card-last4">Cardholder / Last 4 Digits or Reference</label>
+              <input id="card-last4" type="text" placeholder="Cardholder name & last 4 digits" />
+            </div>
+            <p class="muted" style="font-size: 0.84rem;">
+              Note: Static GitHub Pages cannot process live PCI card charges directly; connect a payment processor endpoint (e.g., Stripe/Paystack) for live card collection.
+            </p>
+          </div>
+
+          <button class="btn" onclick="submitForVerification()">Submit Payment & Request Verification</button>
+          <div id="status-notice" class="notice">
+            Status: <strong>No payment submitted yet.</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Owner Verification & Invoice Gate</h2>
+          <p class="muted" style="margin-bottom: 12px;">
+            Payment confirmation is held until verified on the owner's side. Once confirmed, the downloadable invoice unlocks and can be sent to the payer's email.
           </p>
-        </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
-          <!-- Tier 1: $510 USD for 6 Months -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition p-6 sm:p-8 flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between gap-4 mb-4">
-                <span class="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold text-xs">Clinical Core Tier</span>
-                <span class="text-xs font-medium text-slate-500">Billed Semi-Annually</span>
-              </div>
-              <h3 class="text-xl sm:text-2xl font-bold text-slate-900">Azure HMS Standard Cluster</h3>
-              <p class="text-slate-500 text-sm mt-2">
-                Ideal for outpatient clinics, diagnostic centers, and single-facility hospitals running concurrent EHR, pharmacy, and OPD/IPD modules.
-              </p>
+          <div class="kv-row">
+            <span>Verification State</span>
+            <span id="verify-badge" class="badge pending">Awaiting Submission</span>
+          </div>
+          <div class="kv-row">
+            <span>Invoice Reference</span>
+            <strong id="inv-code-preview">—</strong>
+          </div>
+          <div class="kv-row">
+            <span>Amount Due</span>
+            <strong id="inv-amount-preview">$510.00 USD</strong>
+          </div>
 
-              <div class="my-6 pb-6 border-b border-slate-100 flex items-baseline gap-2">
-                <span class="text-4xl sm:text-5xl font-extrabold text-slate-900">$510</span>
-                <span class="text-slate-500 font-medium text-sm">USD / 6 months</span>
-                <span class="ml-auto text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
-                  $85/mo equivalent
-                </span>
-              </div>
-
-              <ul class="space-y-3.5 text-sm text-slate-700 mb-8">
-                <li class="flex items-start gap-3">
-                  <svg class="w-5 h-5 text-azure-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                  <span><strong>Compute:</strong> Azure D4s v5 Dedicated VM (4 vCPUs, 16 GB ECC RAM)</span>
-                </li>
-                <li class="flex items-start gap-3">
-                  <svg class="w-5 h-5 text-azure-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                  <span><strong>Storage:</strong> 512 GB Premium SSD NVMe (Low-latency patient record IOPS)</span>
-                </li>
-                <li class="flex items-start gap-3">
-                  <svg class="w-5 h-5 text-azure-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                  <span><strong>Database:</strong> Managed Azure SQL / PostgreSQL Flexible Server with daily snapshots</span>
-                </li>
-                <li class="flex items-start gap-3">
-                  <svg class="w-5 h-5 text-azure-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                  <span><strong>Security:</strong> Azure DDoS Protection, Private VNet & TLS 1.3 SSL termination</span>
-                </li>
-                <li class="flex items-start gap-3">
-                  <svg class="w-5 h-5 text-azure-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                  <span><strong>Concurrency:</strong> Supports up to 120 simultaneous hospital staff workstations</span>
-                </li>
-              </ul>
-            </div>
-
-            <button onclick="selectPlanAndCheckout('standard')" class="w-full py-3.5 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition flex items-center justify-center gap-2 shadow-sm">
-              Select $510 Plan & Proceed to Payment
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+          <div class="actions-row">
+            <button id="send-admin-mail-btn" class="btn secondary" onclick="sendVerificationEmailToOwner()" disabled>
+              Email Owner for Verification
+            </button>
+            <button id="confirm-payment-btn" class="btn success" onclick="confirmPaymentReceived()" disabled>
+              Confirm Payment Received (Owner)
             </button>
           </div>
 
-          <!-- Tier 2: $650 USD for 6 Months -->
-          <div class="bg-white rounded-2xl border-2 border-azure-500 shadow-lg relative p-6 sm:p-8 flex flex-col justify-between">
-            <div class="absolute -top-3.5 right-6 bg-azure-500 text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-sm">
-              Multi-AZ High Availability
-            </div>
-
-            <div>
-              <div class="flex items-center justify-between gap-4 mb-4">
-                <span class="px-3 py-1 rounded-lg bg-azure-50 text-azure-700 font-semibold text-xs">Enterprise Hospital Tier</span>
-                <span class="text-xs font-medium text-slate-500">Billed Semi-Annually</span>
-              </div>
-              <h3 class="text-xl sm:text-2xl font-bold text-slate-900">Azure HMS Enterprise Cluster</h3>
-              <p class="text-slate-500 text-sm mt-2">
-                Engineered for multi-department hospitals requiring zero-downtime zone redundancy, PACS medical imaging throughput, and rapid failover.
-              </p>
-
-              <div class="my-6 pb-6 border-b border-slate-100 flex items-baseline gap-2">
-                <span class="text-4xl sm:text-5xl font-extrabold text-slate-900">$650</span>
-                <span class="text-slate-500 font-medium text-sm">USD / 6 months</span>
-                <span class="ml-auto text-xs font-semibold text-azure-700 bg-azure-50 px-2.5 py-1 rounded-md border border-azure-200">
-                  Full Redundancy
-                </span>
-              </div>
-
-              <ul class="space-y-3.5 text-sm text-slate-700 mb-8">
-                <li class="flex items-start gap-3">
-                  <svg class="w-5 h-5 text-azure-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                  <span><strong>Compute:</strong> Azure D8s v5 High-Memory Cluster (8 vCPUs, 32 GB ECC RAM)</span>
-                </li>
-                <li class="flex items-start gap-3">
-                  <svg class="w-5 h-5 text-azure-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                  <span><strong>Storage:</strong> 1 TB Ultra Disk / NVMe + Geo-Redundant Blob Storage for Radiology/DICOM</span>
-                </li>
-                <li class="flex items-start gap-3">
-                  <svg class="w-5 h-5 text-azure-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                  <span><strong>High Availability:</strong> Active-Passive Multi-AZ Failover + Point-in-Time Restore (7-sec RPO)</span>
-                </li>
-                <li class="flex items-start gap-3">
-                  <svg class="w-5 h-5 text-azure-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                  <span><strong>Compliance Suite:</strong> Microsoft Defender for Cloud, WAF & HIPAA Audit Logging</span>
-                </li>
-                <li class="flex items-start gap-3">
-                  <svg class="w-5 h-5 text-azure-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                  <span><strong>Concurrency:</strong> Supports 350+ simultaneous clinical, lab, and billing sessions</span>
-                </li>
-              </ul>
-            </div>
-
-            <button onclick="selectPlanAndCheckout('enterprise')" class="w-full py-3.5 px-5 rounded-xl bg-azure-500 hover:bg-azure-600 text-white font-semibold text-sm transition flex items-center justify-center gap-2 shadow-md shadow-azure-500/20">
-              Select $650 Plan & Proceed to Payment
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+          <div class="actions-row" style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);">
+            <button id="download-inv-btn" class="btn" onclick="downloadInvoiceFile()" disabled>
+              Download Invoice (.HTML)
+            </button>
+            <button id="print-inv-btn" class="btn secondary" onclick="window.print()" disabled>
+              Print / Save PDF
+            </button>
+            <button id="email-payer-btn" class="btn warn" onclick="emailInvoiceToPayer()" disabled>
+              Send Invoice to Payer Email
             </button>
           </div>
         </div>
       </div>
 
-      <!-- HMS Server Capabilities Breakdown -->
-      <div class="bg-white border-t border-slate-200 py-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="max-w-3xl mb-12">
-            <span class="text-azure-600 font-bold text-xs uppercase tracking-wider">Technical Architecture</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
-              How Our Azure Stack Powers Hospital Management Systems
-            </h2>
-            <p class="text-slate-600 mt-3 text-sm sm:text-base">
-              Hospital operations cannot tolerate downtime or database bottlenecks. Every server environment is pre-tuned for clinical software workloads.
-            </p>
+      <!-- GENERATED INVOICE -->
+      <div id="invoice-output" class="invoice-box">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; border-bottom:1px solid #cbd5e1; padding-bottom:14px;">
+          <div>
+            <h2 style="color:#0f172a; margin-bottom:4px;">PAYMENT INVOICE — PAID / VERIFIED</h2>
+            <div class="muted-dark">AzureCare Cloud Infrastructure (HMS Hosting)</div>
           </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <!-- Capability 1 -->
-            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80">
-              <div class="w-11 h-11 rounded-xl bg-azure-100 text-azure-600 flex items-center justify-center mb-4">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                </svg>
-              </div>
-              <h3 class="font-bold text-slate-900 text-base mb-2">HIPAA & PHI Data Protection</h3>
-              <p class="text-slate-600 text-sm leading-relaxed">
-                Patient medical histories, prescriptions, and laboratory results are protected with Transparent Data Encryption (TDE), isolated Virtual Networks, and role-based access controls via Microsoft Entra ID.
-              </p>
-            </div>
-
-            <!-- Capability 2 -->
-            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80">
-              <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-4">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-              </div>
-              <h3 class="font-bold text-slate-900 text-base mb-2">Zero-Bottleneck Clinical IOPS</h3>
-              <p class="text-slate-600 text-sm leading-relaxed">
-                High-throughput NVMe storage ensures instant querying across millions of patient records, real-time pharmacy inventory deductions, and rapid emergency room triage admissions.
-              </p>
-            </div>
-
-            <!-- Capability 3 -->
-            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80">
-              <div class="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center mb-4">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
-                </svg>
-              </div>
-              <h3 class="font-bold text-slate-900 text-base mb-2">Automated Disaster Recovery</h3>
-              <p class="text-slate-600 text-sm leading-relaxed">
-                Continuous transaction log backups and geo-redundant storage replication safeguard your hospital against hardware faults or accidental data deletion with rapid point-in-time recovery.
-              </p>
-            </div>
-
-            <!-- Capability 4 -->
-            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80">
-              <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mb-4">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-              </div>
-              <h3 class="font-bold text-slate-900 text-base mb-2">HL7, FHIR & API Interoperability</h3>
-              <p class="text-slate-600 text-sm leading-relaxed">
-                Dedicated network bandwidth and containerized worker nodes seamlessly connect your HMS to external laboratory analyzers, insurance HMOs, and diagnostic imaging servers.
-              </p>
-            </div>
+          <div style="text-align:right;">
+            <div><strong>Invoice #:</strong> <span id="out-inv-id"></span></div>
+            <div class="muted-dark"><strong>Date:</strong> <span id="out-date"></span></div>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- ========================================================= -->
-    <!-- VIEW 2: DEDICATED PAYMENT & CHECKOUT PAGE                 -->
-    <!-- ========================================================= -->
-    <section id="view-payment" class="hidden py-10 sm:py-14">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- Back Link -->
-        <button onclick="navigateTo('plans')" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-azure-600 mb-6 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-          Back to Azure Server Specifications
-        </button>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          <!-- LEFT COLUMN: Payment Methods (7 Cols) -->
-          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="p-6 sm:p-8 border-b border-slate-100">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Server Subscription Checkout</h1>
-                  <p class="text-sm text-slate-500 mt-1">Complete your 6-month Microsoft Azure HMS infrastructure provisioning.</p>
-                </div>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                  256-Bit Encrypted Billing
-                </span>
-              </div>
-
-              <!-- Payment Method Selector Tabs -->
-              <div class="grid grid-cols-2 gap-3 mt-6">
-                <button id="tab-transfer" onclick="switchPaymentMethod('transfer')" class="p-3.5 rounded-xl border-2 border-azure-500 bg-azure-50/60 text-left transition flex items-center gap-3">
-                  <div class="w-9 h-9 rounded-lg bg-azure-500 text-white flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/></svg>
-                  </div>
-                  <div>
-                    <span class="block text-sm font-bold text-slate-900">ACH / Wire Transfer</span>
-                    <span class="block text-xs text-azure-700 font-medium">Direct USD Bank Settlement</span>
-                  </div>
-                </button>
-
-                <button id="tab-card" onclick="switchPaymentMethod('card')" class="p-3.5 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white text-left transition flex items-center gap-3">
-                  <div class="w-9 h-9 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-                  </div>
-                  <div>
-                    <span class="block text-sm font-bold text-slate-900">Credit / Debit Card</span>
-                    <span class="block text-xs text-slate-500">Visa, Mastercard, Amex</span>
-                  </div>
-                </button>
-              </div>
-            </div>
-
-            <!-- METHOD A: BANK TRANSFER DETAILS (YOUR GREY USD ACCOUNT) -->
-            <div id="panel-transfer" class="p-6 sm:p-8">
-              <div class="bg-slate-900 text-white rounded-xl p-4 sm:p-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <span class="text-[11px] uppercase tracking-wider text-azure-300 font-semibold block">Required Invoice Reference</span>
-                  <span id="invoice-ref" class="font-mono text-lg font-bold tracking-wide text-white">AZ-HMS-510-8942</span>
-                </div>
-                <button onclick="copyText(document.getElementById('invoice-ref').innerText, 'Invoice Reference')" class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition inline-flex items-center gap-1.5 self-start sm:self-auto">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                  Copy Reference
-                </button>
-              </div>
-
-              <div class="flex items-center justify-between mb-3">
-                <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Beneficiary USD Receiving Account</h2>
-                <button onclick="copyAllBankDetails()" class="text-xs font-semibold text-azure-600 hover:text-azure-700 flex items-center gap-1">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
-                  Copy All Details
-                </button>
-              </div>
-
-              <!-- Structured Account Table -->
-              <div class="rounded-xl border border-slate-200 divide-y divide-slate-200 bg-slate-50/60 overflow-hidden mb-6">
-                <!-- Account Name -->
-                <div class="p-3.5 sm:px-4 flex items-center justify-between gap-3">
-                  <div>
-                    <span class="text-xs text-slate-500 block">Account Name</span>
-                    <span class="text-sm font-bold text-slate-900">Server Subscription portal(Harvey Udoudom)</span>
-                  </div>
-                  <button onclick="copyText('Server Subscription portal(Harvey Udoudom)', 'Account Name')" class="p-2 rounded-lg text-slate-500 hover:text-azure-600 hover:bg-white border border-transparent hover:border-slate-200 transition" title="Copy Account Name">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                  </button>
-                </div>
-
-                <!-- Account Number -->
-                <div class="p-3.5 sm:px-4 flex items-center justify-between gap-3">
-                  <div>
-                    <span class="text-xs text-slate-500 block">Account Number</span>
-                    <span class="text-sm font-mono font-bold text-slate-900">217267941108</span>
-                  </div>
-                  <button onclick="copyText('217267941108', 'Account Number')" class="p-2 rounded-lg text-slate-500 hover:text-azure-600 hover:bg-white border border-transparent hover:border-slate-200 transition" title="Copy Account Number">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                  </button>
-                </div>
-
-                <!-- Bank Name & Account Type -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
-                  <div class="p-3.5 sm:px-4 flex items-center justify-between gap-3">
-                    <div>
-                      <span class="text-xs text-slate-500 block">Bank Name</span>
-                      <span class="text-sm font-bold text-slate-900">Lead</span>
-                    </div>
-                    <button onclick="copyText('Lead', 'Bank Name')" class="p-2 rounded-lg text-slate-500 hover:text-azure-600 hover:bg-white border border-transparent hover:border-slate-200 transition" title="Copy Bank Name">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                    </button>
-                  </div>
-                  <div class="p-3.5 sm:px-4 flex items-center justify-between gap-3">
-                    <div>
-                      <span class="text-xs text-slate-500 block">Account Type</span>
-                      <span class="text-sm font-bold text-slate-900">Checking (USD)</span>
-                    </div>
-                    <button onclick="copyText('Checking', 'Account Type')" class="p-2 rounded-lg text-slate-500 hover:text-azure-600 hover:bg-white border border-transparent hover:border-slate-200 transition" title="Copy Account Type">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                    </button>
-                  </div>
-                </div>
-
-                <!-- ACH Routing & Wire Routing -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
-                  <div class="p-3.5 sm:px-4 flex items-center justify-between gap-3">
-                    <div>
-                      <span class="text-xs text-slate-500 block">ACH Routing</span>
-                      <span class="text-sm font-mono font-bold text-slate-900">101019644</span>
-                    </div>
-                    <button onclick="copyText('101019644', 'ACH Routing')" class="p-2 rounded-lg text-slate-500 hover:text-azure-600 hover:bg-white border border-transparent hover:border-slate-200 transition" title="Copy ACH Routing">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                    </button>
-                  </div>
-                  <div class="p-3.5 sm:px-4 flex items-center justify-between gap-3">
-                    <div>
-                      <span class="text-xs text-slate-500 block">Wire Routing</span>
-                      <span class="text-sm font-mono font-bold text-slate-900">101019644</span>
-                    </div>
-                    <button onclick="copyText('101019644', 'Wire Routing')" class="p-2 rounded-lg text-slate-500 hover:text-azure-600 hover:bg-white border border-transparent hover:border-slate-200 transition" title="Copy Wire Routing">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Bank Address -->
-                <div class="p-3.5 sm:px-4 flex items-center justify-between gap-3">
-                  <div>
-                    <span class="text-xs text-slate-500 block">Bank Address</span>
-                    <span class="text-sm font-medium text-slate-900">1801 Main St., Kansas City, MO 64108</span>
-                  </div>
-                  <button onclick="copyText('1801 Main St., Kansas City, MO 64108', 'Bank Address')" class="p-2 rounded-lg text-slate-500 hover:text-azure-600 hover:bg-white border border-transparent hover:border-slate-200 transition" title="Copy Bank Address">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Transfer Confirmation Submission Form -->
-              <form onsubmit="handleTransferConfirmation(event)" class="space-y-4 pt-2 border-t border-slate-100">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Hospital / Organization Name *</label>
-                    <input type="text" id="transfer-org" required placeholder="e.g. St. Jude Medical Center" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-azure-500 focus:border-azure-500" />
-                  </div>
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Sender Bank / Wire Trace ID *</label>
-                    <input type="text" id="transfer-trace" required placeholder="e.g. FED-99283710" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-azure-500 focus:border-azure-500" />
-                  </div>
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Provisioning Admin Email *</label>
-                  <input type="email" id="transfer-email" required placeholder="it-admin@hospital.org" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-azure-500 focus:border-azure-500" />
-                </div>
-
-                <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-azure-500 hover:bg-azure-600 text-white font-semibold text-sm shadow-md shadow-azure-500/20 transition flex items-center justify-center gap-2">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                  I Have Sent the <span class="plan-price-label">$510.00</span> USD Transfer
-                </button>
-              </form>
-            </div>
-
-            <!-- METHOD B: CREDIT / DEBIT CARD CHECKOUT -->
-            <div id="panel-card" class="hidden p-6 sm:p-8">
-              <form onsubmit="handleCardPayment(event)" class="space-y-4">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Hospital / Organization Name *</label>
-                  <input type="text" id="card-org" required placeholder="e.g. Apex Specialist Hospital" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-azure-500 focus:border-azure-500" />
-                </div>
-
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Billing Receipt Email *</label>
-                  <input type="email" id="card-email" required placeholder="billing@hospital.org" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-azure-500 focus:border-azure-500" />
-                </div>
-
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Cardholder Full Name *</label>
-                  <input type="text" id="card-name" required placeholder="Name as it appears on card" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-azure-500 focus:border-azure-500" />
-                </div>
-
-                <div>
-                  <div class="flex justify-between items-center mb-1.5">
-                    <label class="block text-xs font-semibold text-slate-700">Card Number *</label>
-                    <span id="card-brand-badge" class="text-[11px] font-bold text-slate-400 uppercase">VISA / MC / AMEX</span>
-                  </div>
-                  <div class="relative">
-                    <input type="text" id="card-number" required maxlength="19" oninput="formatCardNumber(this)" placeholder="4532 •••• •••• 8890" class="w-full px-3.5 py-2.5 pr-12 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-azure-500 focus:border-azure-500" />
-                    <svg class="w-5 h-5 text-slate-400 absolute right-3.5 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-4">
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Expiry Date *</label>
-                    <input type="text" id="card-expiry" required maxlength="5" oninput="formatExpiry(this)" placeholder="MM/YY" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-azure-500 focus:border-azure-500" />
-                  </div>
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Security Code (CVC) *</label>
-                    <input type="password" id="card-cvc" required maxlength="4" placeholder="•••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-azure-500 focus:border-azure-500" />
-                  </div>
-                </div>
-
-                <button type="submit" id="card-submit-btn" class="w-full mt-2 py-3.5 px-6 rounded-xl bg-azure-500 hover:bg-azure-600 text-white font-semibold text-sm shadow-md shadow-azure-500/20 transition flex items-center justify-center gap-2">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                  Authorize & Pay <span class="plan-price-label">$510.00</span> USD
-                </button>
-              </form>
-            </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin:16px 0;">
+          <div>
+            <div class="muted-dark"><strong>Billed To</strong></div>
+            <div id="out-payer-name"></div>
+            <div id="out-payer-email" class="muted-dark"></div>
           </div>
-
-          <!-- RIGHT COLUMN: Order Summary & Plan Switcher (5 Cols) -->
-          <div class="lg:col-span-5 space-y-6">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-7">
-              <h2 class="text-base font-bold text-slate-900 pb-4 border-b border-slate-100">Subscription Order Summary</h2>
-
-              <!-- Quick Plan Toggle inside Checkout -->
-              <div class="mt-4">
-                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Selected Server Tier</label>
-                <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl border border-slate-200">
-                  <button type="button" id="summary-btn-standard" onclick="selectPlan('standard')" class="py-2 px-3 rounded-lg text-xs font-bold transition bg-white text-azure-600 shadow-sm">
-                    Standard ($510)
-                  </button>
-                  <button type="button" id="summary-btn-enterprise" onclick="selectPlan('enterprise')" class="py-2 px-3 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
-                    Enterprise ($650)
-                  </button>
-                </div>
-              </div>
-
-              <!-- Selected Plan Specs -->
-              <div class="mt-6 space-y-3 text-sm">
-                <div class="flex justify-between">
-                  <span class="text-slate-500">Infrastructure</span>
-                  <span id="summary-title" class="font-semibold text-slate-900">Azure HMS Standard Cluster</span>
-                </div>
-                <div class="flex justify-between">
-                  <span class="text-slate-500">Compute Allocation</span>
-                  <span id="summary-compute" class="font-medium text-slate-800">4 vCPUs / 16 GB RAM</span>
-                </div>
-                <div class="flex justify-between">
-                  <span class="text-slate-500">NVMe Storage</span>
-                  <span id="summary-storage" class="font-medium text-slate-800">512 GB Premium SSD</span>
-                </div>
-                <div class="flex justify-between">
-                  <span class="text-slate-500">Billing Cycle</span>
-                  <span class="font-medium text-slate-800">6 Months (180 Days)</span>
-                </div>
-                <div class="flex justify-between">
-                  <span class="text-slate-500">Setup & HIPAA Hardening</span>
-                  <span class="font-semibold text-emerald-600">Included ($0.00)</span>
-                </div>
-              </div>
-
-              <div class="mt-6 pt-5 border-t border-slate-200 flex items-baseline justify-between">
-                <div>
-                  <span class="text-sm font-bold text-slate-900 block">Total Due Today</span>
-                  <span class="text-xs text-slate-500">No recurring auto-hike</span>
-                </div>
-                <div class="text-right">
-                  <span id="summary-total" class="text-3xl font-extrabold text-slate-900">$510.00</span>
-                  <span class="text-xs font-bold text-slate-500 block">USD</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Provisioning Guarantee Card -->
-            <div class="bg-azure-50/70 rounded-2xl border border-azure-200/80 p-5 text-sm text-slate-700">
-              <div class="flex items-start gap-3">
-                <svg class="w-5 h-5 text-azure-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <div>
-                  <h4 class="font-bold text-slate-900 text-xs uppercase tracking-wider mb-1">Deployment SLA</h4>
-                  <p class="text-xs text-slate-600 leading-relaxed">
-                    Once payment clears, root SSH credentials, Azure SQL connection strings, and private VNet endpoints are dispatched to your administrator email within 30 minutes.
-                  </p>
-                </div>
-              </div>
-            </div>
+          <div>
+            <div class="muted-dark"><strong>Receiving Account</strong></div>
+            <div>Server Subscription portal(Harvey Udoudom)</div>
+            <div class="muted-dark">Lead Bank • Acc: 217267941108</div>
           </div>
-
         </div>
+
+        <table style="width:100%; border-collapse:collapse; margin-top:10px;">
+          <thead>
+            <tr style="background:#f1f5f9; text-align:left;">
+              <th style="padding:10px; border-bottom:1px solid #cbd5e1;">Description</th>
+              <th style="padding:10px; border-bottom:1px solid #cbd5e1;">Method / Ref</th>
+              <th style="padding:10px; border-bottom:1px solid #cbd5e1; text-align:right;">Amount (USD)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding:10px; border-bottom:1px solid #e2e8f0;" id="out-plan"></td>
+              <td style="padding:10px; border-bottom:1px solid #e2e8f0;" id="out-ref"></td>
+              <td style="padding:10px; border-bottom:1px solid #e2e8f0; text-align:right;" id="out-amount"></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
-
   </main>
 
-  <!-- Confirmation / Receipt Modal -->
-  <div id="receipt-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden animate-fade-in">
-      <div class="bg-emerald-600 text-white p-6 text-center">
-        <div class="w-12 h-12 rounded-full bg-white/20 mx-auto flex items-center justify-center mb-3">
-          <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-        </div>
-        <h3 id="receipt-heading" class="text-xl font-extrabold">Payment Notice Recorded</h3>
-        <p id="receipt-subheading" class="text-emerald-100 text-xs mt-1">Your Azure HMS server provisioning ticket has been queued.</p>
-      </div>
-
-      <div class="p-6 space-y-4 text-sm">
-        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2.5">
-          <div class="flex justify-between">
-            <span class="text-slate-500">Order Reference:</span>
-            <span id="rec-ref" class="font-mono font-bold text-slate-900">AZ-HMS-510-8942</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-500">Organization:</span>
-            <span id="rec-org" class="font-semibold text-slate-900">—</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-500">Server Package:</span>
-            <span id="rec-plan" class="font-semibold text-slate-900">Azure HMS Standard Cluster</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-500">Settlement Method:</span>
-            <span id="rec-method" class="font-semibold text-slate-900">ACH / Wire Transfer</span>
-          </div>
-          <div class="flex justify-between pt-2 border-t border-slate-200">
-            <span class="font-bold text-slate-700">Amount:</span>
-            <span id="rec-amount" class="font-extrabold text-azure-600">$510.00 USD</span>
-          </div>
-        </div>
-
-        <div class="flex flex-col sm:flex-row gap-3 pt-2">
-          <button onclick="window.print()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs transition">
-            Print / Save Receipt
-          </button>
-          <button onclick="closeReceiptModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition">
-            Done
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Footer -->
-  <footer class="bg-white border-t border-slate-200 py-8 mt-auto">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-      <div class="flex items-center gap-2">
-        <span class="font-bold text-slate-700">AzureCare Cloud Infrastructure</span>
-        <span>•</span>
-        <span>Dedicated Healthcare Hosting</span>
-      </div>
-      <div class="flex items-center gap-5">
-        <span>HIPAA Ready</span>
-        <span>ISO 27001 Aligned</span>
-        <span>99.99% Uptime SLA</span>
-      </div>
-    </div>
-  </footer>
-
-  <!-- Client-Side Application Logic -->
   <script>
-    // Server Plan Configurations
-    const PLANS = {
-      standard: {
-        id: 'standard',
-        title: 'Azure HMS Standard Cluster',
-        price: 510,
-        priceFormatted: '$510.00',
-        compute: '4 vCPUs / 16 GB RAM',
-        storage: '512 GB Premium SSD'
-      },
-      enterprise: {
-        id: 'enterprise',
-        title: 'Azure HMS Enterprise Cluster',
-        price: 650,
-        priceFormatted: '$650.00',
-        compute: '8 vCPUs / 32 GB RAM (Multi-AZ)',
-        storage: '1 TB Ultra NVMe + Geo-Blob'
-      }
-    };
+    let currentOrder = null;
 
-    let currentPlanKey = 'standard';
-    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-
-    // Initialize reference on load
-    window.addEventListener('DOMContentLoaded', () => {
-      selectPlan('standard');
-    });
-
-    // Switch between 'plans' view and 'payment' view
-    function navigateTo(view) {
-      const plansView = document.getElementById('view-plans');
-      const paymentView = document.getElementById('view-payment');
-      const navPlans = document.getElementById('nav-plans');
-      const navPayment = document.getElementById('nav-payment');
-
-      if (view === 'plans') {
-        plansView.classList.remove('hidden');
-        paymentView.classList.add('hidden');
-
-        navPlans.classList.add('bg-white', 'text-azure-600', 'shadow-sm');
-        navPlans.classList.remove('text-slate-600');
-
-        navPayment.classList.remove('bg-white', 'text-azure-600', 'shadow-sm');
-        navPayment.classList.add('text-slate-600');
-      } else {
-        plansView.classList.add('hidden');
-        paymentView.classList.remove('hidden');
-
-        navPayment.classList.add('bg-white', 'text-azure-600', 'shadow-sm');
-        navPayment.classList.remove('text-slate-600');
-
-        navPlans.classList.remove('bg-white', 'text-azure-600', 'shadow-sm');
-        navPlans.classList.add('text-slate-600');
-      }
+    function goTo(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.target === pageId);
+      });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Select a plan and jump straight to checkout
-    function selectPlanAndCheckout(planKey) {
-      selectPlan(planKey);
-      navigateTo('payment');
-    }
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => goTo(btn.dataset.target));
+    });
 
-    // Update active plan across summary, badges, and buttons
-    function selectPlan(planKey) {
-      currentPlanKey = planKey;
-      const plan = PLANS[planKey];
-
-      // Update Navigation Badge
-      document.getElementById('nav-badge').innerText = `$${plan.price}`;
-
-      // Update Order Summary
-      document.getElementById('summary-title').innerText = plan.title;
-      document.getElementById('summary-compute').innerText = plan.compute;
-      document.getElementById('summary-storage').innerText = plan.storage;
-      document.getElementById('summary-total').innerText = plan.priceFormatted;
-
-      // Update Invoice Reference
-      document.getElementById('invoice-ref').innerText = `AZ-HMS-${plan.price}-${randomSuffix}`;
-
-      // Update dynamic price labels inside payment buttons
-      document.querySelectorAll('.plan-price-label').forEach(el => {
-        el.innerText = plan.priceFormatted;
-      });
-
-      // Toggle active styling on summary plan buttons
-      const btnStd = document.getElementById('summary-btn-standard');
-      const btnEnt = document.getElementById('summary-btn-enterprise');
-
-      if (planKey === 'standard') {
-        btnStd.className = 'py-2 px-3 rounded-lg text-xs font-bold transition bg-white text-azure-600 shadow-sm';
-        btnEnt.className = 'py-2 px-3 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
-      } else {
-        btnEnt.className = 'py-2 px-3 rounded-lg text-xs font-bold transition bg-white text-azure-600 shadow-sm';
-        btnStd.className = 'py-2 px-3 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
+    function selectPlan(name, amount, term) {
+      const sel = document.getElementById('plan-select');
+      for (const opt of sel.options) {
+        if (Number(opt.value) === Number(amount)) {
+          sel.value = opt.value;
+          break;
+        }
       }
+      document.getElementById('inv-amount-preview').textContent = `$${Number(amount).toFixed(2)} USD`;
+      goTo('payment-page');
     }
 
-    // Switch between Transfer and Card tabs on Payment page
-    function switchPaymentMethod(method) {
-      const tabTransfer = document.getElementById('tab-transfer');
-      const tabCard = document.getElementById('tab-card');
-      const panelTransfer = document.getElementById('panel-transfer');
-      const panelCard = document.getElementById('panel-card');
+    function syncPlanFromSelect() {
+      const sel = document.getElementById('plan-select');
+      document.getElementById('inv-amount-preview').textContent = `$${Number(sel.value).toFixed(2)} USD`;
+    }
 
-      if (method === 'transfer') {
-        panelTransfer.classList.remove('hidden');
-        panelCard.classList.add('hidden');
+    function toggleMethodFields() {
+      const method = document.getElementById('pay-method').value;
+      document.getElementById('transfer-box').style.display = method === 'transfer' ? 'block' : 'none';
+      document.getElementById('card-box').style.display = method === 'card' ? 'block' : 'none';
+    }
 
-        tabTransfer.className = 'p-3.5 rounded-xl border-2 border-azure-500 bg-azure-50/60 text-left transition flex items-center gap-3';
-        tabTransfer.querySelector('div').className = 'w-9 h-9 rounded-lg bg-azure-500 text-white flex items-center justify-center shrink-0';
+    function setStatus(msg) {
+      document.getElementById('status-notice').innerHTML = msg;
+    }
 
-        tabCard.className = 'p-3.5 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white text-left transition flex items-center gap-3';
-        tabCard.querySelector('div').className = 'w-9 h-9 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0';
-      } else {
-        panelCard.classList.remove('hidden');
-        panelTransfer.classList.add('hidden');
+    function submitForVerification() {
+      const sel = document.getElementById('plan-select');
+      const opt = sel.options[sel.selectedIndex];
+      const payerName = document.getElementById('payer-name').value.trim();
+      const payerEmail = document.getElementById('payer-email').value.trim();
+      const adminEmail = document.getElementById('admin-email').value.trim();
+      const method = document.getElementById('pay-method').value;
+      const ref = method === 'transfer'
+        ? (document.getElementById('transfer-ref').value.trim() || 'GREY-TRANSFER-PENDING')
+        : (document.getElementById('card-last4').value.trim() || 'CARD-REF-PENDING');
 
-        tabCard.className = 'p-3.5 rounded-xl border-2 border-azure-500 bg-azure-50/60 text-left transition flex items-center gap-3';
-        tabCard.querySelector('div').className = 'w-9 h-9 rounded-lg bg-azure-500 text-white flex items-center justify-center shrink-0';
-
-        tabTransfer.className = 'p-3.5 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white text-left transition flex items-center gap-3';
-        tabTransfer.querySelector('div').className = 'w-9 h-9 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0';
+      if (!payerName || !payerEmail) {
+        setStatus('<strong style="color:#fca5a5;">Error:</strong> Please enter both Payer Name and Payer Email.');
+        return;
       }
+
+      const invId = 'INV-' + Date.now().toString().slice(-6);
+      currentOrder = {
+        invId,
+        date: new Date().toISOString().split('T')[0],
+        planName: opt.dataset.name,
+        amount: Number(sel.value),
+        payerName,
+        payerEmail,
+        adminEmail,
+        method,
+        ref,
+        verified: false
+      };
+
+      document.getElementById('inv-code-preview').textContent = invId;
+      document.getElementById('inv-amount-preview').textContent = `$${currentOrder.amount.toFixed(2)} USD`;
+
+      const badge = document.getElementById('verify-badge');
+      badge.className = 'badge pending';
+      badge.textContent = 'Awaiting Owner Verification';
+
+      document.getElementById('send-admin-mail-btn').disabled = false;
+      document.getElementById('confirm-payment-btn').disabled = false;
+      document.getElementById('download-inv-btn').disabled = true;
+      document.getElementById('print-inv-btn').disabled = true;
+      document.getElementById('email-payer-btn').disabled = true;
+      document.getElementById('invoice-output').classList.remove('visible');
+
+      setStatus(`<strong>Pending Verification (${invId}):</strong> Payment submitted for <strong>$${currentOrder.amount.toFixed(2)} USD</strong>. Awaiting verification from <strong>${adminEmail || 'account owner'}</strong> before invoice release.`);
     }
 
-    // Copy helper using fallback execCommand for iframe/GitHub compatibility
-    function copyText(text, label) {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        showToast(`${label} copied to clipboard`);
-      } catch (err) {
-        showToast(`Unable to copy ${label}`);
-      }
-      document.body.removeChild(textarea);
+    function sendVerificationEmailToOwner() {
+      if (!currentOrder) return;
+      const subject = encodeURIComponent(`Verify Payment ${currentOrder.invId} — $${currentOrder.amount} USD`);
+      const body = encodeURIComponent(
+        `Payment verification requested:\n` +
+        `Invoice ID: ${currentOrder.invId}\n` +
+        `Plan: ${currentOrder.planName}\n` +
+        `Amount: $${currentOrder.amount.toFixed(2)} USD\n` +
+        `Payer: ${currentOrder.payerName} (${currentOrder.payerEmail})\n` +
+        `Method/Ref: ${currentOrder.method.toUpperCase()} / ${currentOrder.ref}\n` +
+        `Receiving Account: Server Subscription portal(Harvey Udoudom) (Lead Bank 217267941108)`
+      );
+      window.location.href = `mailto:${encodeURIComponent(currentOrder.adminEmail)}?subject=${subject}&body=${body}`;
     }
 
-    // Copy complete bank details block
-    function copyAllBankDetails() {
-      const ref = document.getElementById('invoice-ref').innerText;
-      const plan = PLANS[currentPlanKey];
-      const fullBlock = [
-        `Beneficiary Account Name: Server Subscription portal(Harvey Udoudom)`,
-        `Account Number: 217267941108`,
-        `Bank Name: Lead`,
-        `ACH Routing: 101019644`,
-        `Wire Routing: 101019644`,
-        `Account Type: Checking`,
-        `Bank Address: 1801 Main St., Kansas City, MO 64108`,
-        `Amount Due: ${plan.priceFormatted} USD`,
-        `Payment Reference: ${ref}`
-      ].join('\n');
-
-      copyText(fullBlock, 'Complete USD Wire/ACH Details');
+    function buildInvoiceHTML(order) {
+      return `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>${order.invId} — Payment Invoice</title></head>
+<body style="font-family:Arial,sans-serif;max-width:720px;margin:40px auto;color:#0f172a;">
+  <h2>PAYMENT INVOICE (VERIFIED)</h2>
+  <p><strong>Invoice #:</strong> ${order.invId} | <strong>Date:</strong> ${order.date}</p>
+  <p><strong>Billed To:</strong> ${order.payerName} (${order.payerEmail})</p>
+  <p><strong>Receiving Account:</strong> Server Subscription portal(Harvey Udoudom) — Lead Bank (217267941108)</p>
+  <table border="1" cellpadding="10" cellspacing="0" width="100%" style="border-collapse:collapse;margin-top:16px;">
+    <tr><th>Service Plan</th><th>Method / Ref</th><th>Amount</th></tr>
+    <tr><td>${order.planName}</td><td>${order.method.toUpperCase()} — ${order.ref}</td><td>$${order.amount.toFixed(2)} USD</td></tr>
+  </table>
+</body>
+</html>`;
     }
 
-    // Format Credit Card Input
-    function formatCardNumber(input) {
-      let val = input.value.replace(/\D/g, '').substring(0, 16);
-      const badge = document.getElementById('card-brand-badge');
-      if (val.startsWith('4')) {
-        badge.innerText = 'VISA';
-        badge.className = 'text-[11px] font-extrabold text-azure-600 uppercase';
-      } else if (/^5[1-5]/.test(val) || /^2[2-7]/.test(val)) {
-        badge.innerText = 'MASTERCARD';
-        badge.className = 'text-[11px] font-extrabold text-amber-600 uppercase';
-      } else if (/^3[47]/.test(val)) {
-        badge.innerText = 'AMEX';
-        badge.className = 'text-[11px] font-extrabold text-indigo-600 uppercase';
-      } else {
-        badge.innerText = 'VISA / MC / AMEX';
-        badge.className = 'text-[11px] font-bold text-slate-400 uppercase';
-      }
-      input.value = val.replace(/(.{4})/g, '$1 ').trim();
+    function confirmPaymentReceived() {
+      if (!currentOrder) return;
+      currentOrder.verified = true;
+
+      const badge = document.getElementById('verify-badge');
+      badge.className = 'badge verified';
+      badge.textContent = 'Payment Confirmed';
+
+      document.getElementById('download-inv-btn').disabled = false;
+      document.getElementById('print-inv-btn').disabled = false;
+      document.getElementById('email-payer-btn').disabled = false;
+
+      document.getElementById('out-inv-id').textContent = currentOrder.invId;
+      document.getElementById('out-date').textContent = currentOrder.date;
+      document.getElementById('out-payer-name').textContent = currentOrder.payerName;
+      document.getElementById('out-payer-email').textContent = currentOrder.payerEmail;
+      document.getElementById('out-plan').textContent = currentOrder.planName;
+      document.getElementById('out-ref').textContent = `${currentOrder.method.toUpperCase()} (${currentOrder.ref})`;
+      document.getElementById('out-amount').textContent = `$${currentOrder.amount.toFixed(2)} USD`;
+
+      document.getElementById('invoice-output').classList.add('visible');
+      setStatus(`<strong>Verified (${currentOrder.invId}):</strong> Payment confirmed. Invoice is ready for download or to send to <strong>${currentOrder.payerEmail}</strong>.`);
     }
 
-    // Format Expiry MM/YY
-    function formatExpiry(input) {
-      let val = input.value.replace(/\D/g, '').substring(0, 4);
-      if (val.length >= 3) {
-        input.value = val.substring(0, 2) + '/' + val.substring(2);
-      } else {
-        input.value = val;
-      }
+    function downloadInvoiceFile() {
+      if (!currentOrder || !currentOrder.verified) return;
+      const blob = new Blob([buildInvoiceHTML(currentOrder)], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${currentOrder.invId}-invoice.html`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
-    // Handle Bank Transfer Confirmation Submission
-    function handleTransferConfirmation(e) {
-      e.preventDefault();
-      const org = document.getElementById('transfer-org').value.trim();
-      const trace = document.getElementById('transfer-trace').value.trim();
-      const plan = PLANS[currentPlanKey];
-      const ref = document.getElementById('invoice-ref').innerText;
-
-      openReceiptModal({
-        heading: 'Wire / ACH Transfer Logged',
-        subheading: 'Our treasury & provisioning team is verifying your USD settlement.',
-        ref: `${ref} (Trace: ${trace})`,
-        org: org,
-        plan: `${plan.title} (6 Months)`,
-        method: 'USD Bank Transfer (Lead Bank)',
-        amount: `${plan.priceFormatted} USD`
-      });
-    }
-
-    // Handle Card Checkout Submission
-    function handleCardPayment(e) {
-      e.preventDefault();
-      const btn = document.getElementById('card-submit-btn');
-      const originalHTML = btn.innerHTML;
-      const org = document.getElementById('card-org').value.trim();
-      const cardNum = document.getElementById('card-number').value.replace(/\s/g, '');
-      const last4 = cardNum.slice(-4) || '8890';
-      const plan = PLANS[currentPlanKey];
-      const ref = document.getElementById('invoice-ref').innerText;
-
-      btn.disabled = true;
-      btn.innerHTML = `<svg class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg> Verifying Authorization...`;
-
-      setTimeout(() => {
-        btn.disabled = false;
-        btn.innerHTML = originalHTML;
-        openReceiptModal({
-          heading: 'Subscription Payment Approved',
-          subheading: 'Your Microsoft Azure HMS cluster is now being provisioned.',
-          ref: ref,
-          org: org,
-          plan: `${plan.title} (6 Months)`,
-          method: `Card Ending in •••• ${last4}`,
-          amount: `${plan.priceFormatted} USD`
-        });
-      }, 1100);
-    }
-
-    // Modal Controls
-    function openReceiptModal(data) {
-      document.getElementById('receipt-heading').innerText = data.heading;
-      document.getElementById('receipt-subheading').innerText = data.subheading;
-      document.getElementById('rec-ref').innerText = data.ref;
-      document.getElementById('rec-org').innerText = data.org;
-      document.getElementById('rec-plan').innerText = data.plan;
-      document.getElementById('rec-method').innerText = data.method;
-      document.getElementById('rec-amount').innerText = data.amount;
-      document.getElementById('receipt-modal').classList.remove('hidden');
-    }
-
-    function closeReceiptModal() {
-      document.getElementById('receipt-modal').classList.add('hidden');
-    }
-
-    // Non-blocking Toast Message
-    function showToast(message) {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      toast.className = 'bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2 transition-opacity duration-300';
-      toast.innerHTML = `<svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>${message}</span>`;
-      container.appendChild(toast);
-
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        setTimeout(() => toast.remove(), 300);
-      }, 2400);
+    function emailInvoiceToPayer() {
+      if (!currentOrder || !currentOrder.verified) return;
+      const subject = encodeURIComponent(`Invoice ${currentOrder.invId} — AzureCare Cloud HMS Payment Confirmed`);
+      const body = encodeURIComponent(
+        `Hello ${currentOrder.payerName},\n\n` +
+        `Your payment has been confirmed.\n` +
+        `Invoice #: ${currentOrder.invId}\n` +
+        `Date: ${currentOrder.date}\n` +
+        `Plan: ${currentOrder.planName}\n` +
+        `Amount Paid: $${currentOrder.amount.toFixed(2)} USD\n` +
+        `Reference: ${currentOrder.ref}\n` +
+        `Received By: Server Subscription portal(Harvey Udoudom)\n\n` +
+        `Thank you.`
+      );
+      window.location.href = `mailto:${encodeURIComponent(currentOrder.payerEmail)}?subject=${subject}&body=${body}`;
     }
   </script>
 </body>
