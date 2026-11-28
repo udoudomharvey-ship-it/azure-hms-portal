@@ -642,6 +642,72 @@ function openLegalModal(type) {
 }
 </script>
 
+
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+<div id="paddleCardBox" style="margin:24px auto;max-width:820px;padding:18px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;font-family:system-ui,sans-serif;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+    <strong style="font-size:15px;color:#0f172a;">Instant Card Checkout (via Paddle)</strong>
+    <span style="font-size:12px;background:#dcfce7;color:#166534;padding:3px 8px;border-radius:999px;font-weight:600;">USD Settlement</span>
+  </div>
+  <p style="margin:0 0 14px;font-size:13px;color:#475569;">Select your Azure HMS subscription tier below to pay by card through Paddle's secure checkout overlay:</p>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;">
+    <button type="button" onclick="launchPaddleCheckout('510', 'Azure HMS 6-Month Subscription ($510)')" style="flex:1;min-width:220px;padding:12px 16px;background:#0284c7;color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer;">
+      Pay $510.00 USD by Card (6-Month Plan)
+    </button>
+    <button type="button" onclick="launchPaddleCheckout('650', 'Azure HMS Extended Tier ($650)')" style="flex:1;min-width:220px;padding:12px 16px;background:#0f172a;color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer;">
+      Pay $650.00 USD by Card (Extended Plan)
+    </button>
+  </div>
+  <div id="paddleCheckoutStatus" style="display:none;margin-top:12px;padding:12px;border-radius:8px;background:#dcfce7;color:#14532d;font-size:13px;"></div>
+</div>
+<script>
+  window.PADDLE_CONFIG = {
+    token: "live_c830c33c59a19b4cc54452100eb",
+    prices: {
+      "510": "pri_01m8h584bs9esff26c3b3x6t87",
+      "650": "pri_01m8h59sjfej3ttkr5ctexcm53"
+    }
+  };
+  (function initPaddle() {
+    if (!window.Paddle) return;
+    Paddle.Initialize({
+      token: window.PADDLE_CONFIG.token,
+      eventCallback: function (data) {
+        if (data && data.name === "checkout.completed") {
+          const txId = data.data?.transaction_id || ("TX-" + Date.now());
+          const box = document.getElementById("paddleCheckoutStatus");
+          if (box) {
+            box.style.display = "block";
+            box.innerHTML = "<strong>Card Payment Completed!</strong> Transaction ID: <code>" + txId + "</code>.";
+          }
+        }
+      }
+    });
+  })();
+  function launchPaddleCheckout(amountKey, planLabel) {
+    const priceId = window.PADDLE_CONFIG.prices[String(amountKey)];
+    if (!window.Paddle || !priceId) {
+      alert("Paddle checkout is still loading. Please refresh and try again.");
+      return;
+    }
+    const nameInput = document.querySelector('input[placeholder*="Name" i], #payerName, input[name="payerName"]');
+    const emailInput = document.querySelector('input[type="email"], #payerEmail, input[name="payerEmail"]');
+    const payerName = nameInput ? nameInput.value.trim() : "";
+    const payerEmail = emailInput ? emailInput.value.trim() : "";
+    const opts = {
+      items: [{ priceId: priceId, quantity: 1 }],
+      customData: {
+        planName: planLabel,
+        payerName: payerName || "Card Customer",
+        payerEmail: payerEmail
+      },
+      settings: { displayMode: "overlay", theme: "light", locale: "en" }
+    };
+    if (payerEmail) opts.customer = { email: payerEmail };
+    Paddle.Checkout.open(opts);
+  }
+</script>
+
 </body>
 </html>`;
     }
