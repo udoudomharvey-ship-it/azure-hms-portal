@@ -597,6 +597,51 @@
     <tr><th>Service Plan</th><th>Method / Ref</th><th>Amount</th></tr>
     <tr><td>${order.planName}</td><td>${order.method.toUpperCase()} — ${order.ref}</td><td>$${order.amount.toFixed(2)} USD</td></tr>
   </table>
+
+<footer style="margin-top:48px;padding:24px 16px;border-top:1px solid #e2e8f0;text-align:center;font-size:13px;color:#475569;">
+  <p style="margin:0 0 8px;"><strong>Server Subscription Portal (Harvey Udoudom)</strong> &mdash; Managed Azure Hospital Management System (HMS) Infrastructure</p>
+  <p style="margin:0 0 8px;">Support &amp; Billing Inquiries: <a href="mailto:udoudomharvey@gmail.com" style="color:#0284c7;">udoudomharvey@gmail.com</a></p>
+  <p style="margin:0;">
+    <a href="#terms" onclick="openLegalModal('terms');return false;" style="color:#0284c7;margin:0 10px;">Terms of Service</a> |
+    <a href="#privacy" onclick="openLegalModal('privacy');return false;" style="color:#0284c7;margin:0 10px;">Privacy Notice</a> |
+    <a href="#refund" onclick="openLegalModal('refund');return false;" style="color:#0284c7;margin:0 10px;">Refund Policy</a>
+  </p>
+</footer>
+
+<div id="legalModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#fff;max-width:640px;width:100%;max-height:80vh;overflow-y:auto;border-radius:10px;padding:24px;box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);color:#0f172a;font-size:14px;line-height:1.6;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:16px;">
+      <h3 id="legalModalTitle" style="margin:0;font-size:18px;">Policy</h3>
+      <button onclick="document.getElementById('legalModal').style.display='none'" style="border:none;background:#f1f5f9;padding:6px 12px;border-radius:6px;cursor:pointer;font-weight:600;">Close</button>
+    </div>
+    <div id="legalModalBody"></div>
+  </div>
+</div>
+
+<script>
+function openLegalModal(type) {
+  const titleEl = document.getElementById('legalModalTitle');
+  const bodyEl = document.getElementById('legalModalBody');
+  const content = {
+    terms: {
+      title: 'Terms of Service',
+      body: '<p><strong>1. Service Scope:</strong> Server Subscription Portal (Harvey Udoudom) provides managed Microsoft Azure hosting, configuration, security hardening, and maintenance for Hospital Management System (HMS) deployments under the selected $510 (6-Month) or $650 (Extended) subscription tiers.</p><p><strong>2. Billing &amp; Activation:</strong> Subscriptions are billed upfront in USD. Provisioning and server allocation begin upon verified payment confirmation.</p><p><strong>3. Acceptable Use:</strong> Clients agree to comply with Microsoft Azure terms of service and applicable healthcare data protection laws.</p><p><strong>4. Contact:</strong> For technical or billing support, contact <a href="mailto:udoudomharvey@gmail.com">udoudomharvey@gmail.com</a>.</p>'
+    },
+    privacy: {
+      title: 'Privacy Notice',
+      body: '<p><strong>1. Data Collected:</strong> We collect only the payer name, email address, selected subscription plan, and payment transaction reference required to issue invoices and provision your Azure HMS environment.</p><p><strong>2. Payment Security:</strong> Card transactions are processed directly by our Merchant of Record (Paddle). We never store raw credit or debit card numbers on our servers.</p><p><strong>3. Data Sharing:</strong> Customer billing information is never sold or shared with third parties except payment processors and email delivery providers strictly necessary to fulfill your subscription.</p><p><strong>4. Contact:</strong> Privacy inquiries may be sent to <a href="mailto:udoudomharvey@gmail.com">udoudomharvey@gmail.com</a>.</p>'
+    },
+    refund: {
+      title: 'Refund Policy',
+      body: '<p><strong>1. 14-Day Refund Window:</strong> Customers may request a full refund within 14 calendar days of purchase if server provisioning has not yet been completed or if a documented service delivery issue cannot be resolved within 5 business days.</p><p><strong>2. After Provisioning:</strong> Because dedicated Microsoft Azure cloud compute and storage resources are allocated upfront upon deployment, refunds after active server provisioning are evaluated on a prorated basis for unused full months.</p><p><strong>3. How to Request a Refund:</strong> Email your invoice number and payer email address to <a href="mailto:udoudomharvey@gmail.com">udoudomharvey@gmail.com</a>. Approved refunds are processed back to the original payment method within 5–10 business days.</p>'
+    }
+  };
+  titleEl.textContent = content[type].title;
+  bodyEl.innerHTML = content[type].body;
+  document.getElementById('legalModal').style.display = 'flex';
+}
+</script>
+
 </body>
 </html>`;
     }
@@ -653,5 +698,50 @@
       window.location.href = `mailto:${encodeURIComponent(currentOrder.payerEmail)}?subject=${subject}&body=${body}`;
     }
   </script>
+
+<footer style="margin-top:48px;padding:24px 16px;border-top:1px solid #e2e8f0;text-align:center;font-size:13px;color:#475569;">
+  <p style="margin:0 0 8px;"><strong>Server Subscription Portal (Harvey Udoudom)</strong> &mdash; Managed Azure Hospital Management System (HMS) Infrastructure</p>
+  <p style="margin:0 0 8px;">Support &amp; Billing Inquiries: <a href="mailto:udoudomharvey@gmail.com" style="color:#0284c7;">udoudomharvey@gmail.com</a></p>
+  <p style="margin:0;">
+    <a href="#terms" onclick="openLegalModal('terms');return false;" style="color:#0284c7;margin:0 10px;">Terms of Service</a> |
+    <a href="#privacy" onclick="openLegalModal('privacy');return false;" style="color:#0284c7;margin:0 10px;">Privacy Notice</a> |
+    <a href="#refund" onclick="openLegalModal('refund');return false;" style="color:#0284c7;margin:0 10px;">Refund Policy</a>
+  </p>
+</footer>
+
+<div id="legalModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#fff;max-width:640px;width:100%;max-height:80vh;overflow-y:auto;border-radius:10px;padding:24px;box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);color:#0f172a;font-size:14px;line-height:1.6;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:16px;">
+      <h3 id="legalModalTitle" style="margin:0;font-size:18px;">Policy</h3>
+      <button onclick="document.getElementById('legalModal').style.display='none'" style="border:none;background:#f1f5f9;padding:6px 12px;border-radius:6px;cursor:pointer;font-weight:600;">Close</button>
+    </div>
+    <div id="legalModalBody"></div>
+  </div>
+</div>
+
+<script>
+function openLegalModal(type) {
+  const titleEl = document.getElementById('legalModalTitle');
+  const bodyEl = document.getElementById('legalModalBody');
+  const content = {
+    terms: {
+      title: 'Terms of Service',
+      body: '<p><strong>1. Service Scope:</strong> Server Subscription Portal (Harvey Udoudom) provides managed Microsoft Azure hosting, configuration, security hardening, and maintenance for Hospital Management System (HMS) deployments under the selected $510 (6-Month) or $650 (Extended) subscription tiers.</p><p><strong>2. Billing &amp; Activation:</strong> Subscriptions are billed upfront in USD. Provisioning and server allocation begin upon verified payment confirmation.</p><p><strong>3. Acceptable Use:</strong> Clients agree to comply with Microsoft Azure terms of service and applicable healthcare data protection laws.</p><p><strong>4. Contact:</strong> For technical or billing support, contact <a href="mailto:udoudomharvey@gmail.com">udoudomharvey@gmail.com</a>.</p>'
+    },
+    privacy: {
+      title: 'Privacy Notice',
+      body: '<p><strong>1. Data Collected:</strong> We collect only the payer name, email address, selected subscription plan, and payment transaction reference required to issue invoices and provision your Azure HMS environment.</p><p><strong>2. Payment Security:</strong> Card transactions are processed directly by our Merchant of Record (Paddle). We never store raw credit or debit card numbers on our servers.</p><p><strong>3. Data Sharing:</strong> Customer billing information is never sold or shared with third parties except payment processors and email delivery providers strictly necessary to fulfill your subscription.</p><p><strong>4. Contact:</strong> Privacy inquiries may be sent to <a href="mailto:udoudomharvey@gmail.com">udoudomharvey@gmail.com</a>.</p>'
+    },
+    refund: {
+      title: 'Refund Policy',
+      body: '<p><strong>1. 14-Day Refund Window:</strong> Customers may request a full refund within 14 calendar days of purchase if server provisioning has not yet been completed or if a documented service delivery issue cannot be resolved within 5 business days.</p><p><strong>2. After Provisioning:</strong> Because dedicated Microsoft Azure cloud compute and storage resources are allocated upfront upon deployment, refunds after active server provisioning are evaluated on a prorated basis for unused full months.</p><p><strong>3. How to Request a Refund:</strong> Email your invoice number and payer email address to <a href="mailto:udoudomharvey@gmail.com">udoudomharvey@gmail.com</a>. Approved refunds are processed back to the original payment method within 5–10 business days.</p>'
+    }
+  };
+  titleEl.textContent = content[type].title;
+  bodyEl.innerHTML = content[type].body;
+  document.getElementById('legalModal').style.display = 'flex';
+}
+</script>
+
 </body>
 </html>
