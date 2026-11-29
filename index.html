@@ -530,8 +530,8 @@
       const adminEmail = document.getElementById('admin-email').value.trim();
       const method = document.getElementById('pay-method').value;
       const ref = method === 'transfer'
-        ? (document.getElementById('transfer-ref').value.trim() || 'GREY-TRANSFER-PENDING')
-        : (document.getElementById('card-last4').value.trim() || 'CARD-REF-PENDING');
+        ? (document.getElementById('transfer-ref').value.trim() || 'TRANSFER-REF-PENDING')
+        : (document.getElementById('card-last4').value.trim() || 'CARD-TO-BANK-PENDING');
 
       if (!payerName || !payerEmail) {
         setStatus('<strong style="color:#fca5a5;">Error:</strong> Please enter both Payer Name and Payer Email.');
@@ -566,7 +566,32 @@
       document.getElementById('email-payer-btn').disabled = true;
       document.getElementById('invoice-output').classList.remove('visible');
 
-      setStatus(`<strong>Pending Verification (${invId}):</strong> Payment submitted for <strong>$${currentOrder.amount.toFixed(2)} USD</strong>. Awaiting verification from <strong>${adminEmail || 'account owner'}</strong> before invoice release.`);
+      setStatus(`<strong>Pending Verification (${invId}):</strong> Payment submitted for <strong>$${currentOrder.amount.toFixed(2)} USD</strong>. Sending notification to <strong>${adminEmail || 'account owner'}</strong>...`);
+
+      fetch("https://azure-hms-mailer.azure-servers.workers.dev/api/notify-owner", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          invId: currentOrder.invId,
+          planName: currentOrder.planName,
+          amount: currentOrder.amount,
+          payerName: currentOrder.payerName,
+          payerEmail: currentOrder.payerEmail,
+          adminEmail: currentOrder.adminEmail,
+          method: currentOrder.method,
+          ref: currentOrder.ref
+        })
+      })
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        setStatus(`<strong>Pending Verification (${invId}):</strong> Notification sent via email for <strong>$${currentOrder.amount.toFixed(2)} USD</strong> (Ref: <code>${ref}</code>). Confirm once received in Lead Bank (217267941108).`);
+      })
+      .catch((err) => {
+        setStatus(`<strong>Pending Verification (${invId}):</strong> Recorded <strong>$${currentOrder.amount.toFixed(2)} USD</strong> (Ref: <code>${ref}</code>). Auto-email failed (${err.message}); use <em>Email Owner</em> or confirm once received in Lead Bank.`);
+      });
     }
 
     function sendVerificationEmailToOwner() {
