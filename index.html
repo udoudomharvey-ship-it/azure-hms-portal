@@ -347,10 +347,7 @@
             <input id="payer-email" type="email" placeholder="billing@hospital.org" required />
           </div>
 
-          <div class="field">
-            <label for="admin-email">Owner Verification Email (Receives Payment Alert)</label>
-            <input id="admin-email" type="email" value="udoudomharvey@gmail.com" />
-          </div>
+          <input type="hidden" id="admin-email" value="">
 
           <div class="field">
             <label for="pay-method">Payment Method</label>
@@ -362,7 +359,7 @@
 
           <div id="transfer-box" class="card" style="background: var(--surface-2); margin-bottom: 14px;">
             <h3>Grey USD Receiving Account</h3>
-            <div class="kv-row"><span>Account Name</span><strong>Server Subscription portal(Harvey Udoudom)</strong></div>
+            <div class="kv-row"><span>Account Name</span><strong>AzureCare Cloud Settlement</strong></div>
             <div class="kv-row"><span>Account Number</span><strong>217267941108</strong></div>
             <div class="kv-row"><span>Bank Name</span><strong>Lead</strong></div>
             <div class="kv-row"><span>ACH / Wire Routing</span><strong>101019644</strong></div>
@@ -454,7 +451,7 @@
           </div>
           <div>
             <div class="muted-dark"><strong>Receiving Account</strong></div>
-            <div>Server Subscription portal(Harvey Udoudom)</div>
+            <div>AzureCare Cloud Settlement</div>
             <div class="muted-dark">Lead Bank • Acc: 217267941108</div>
           </div>
         </div>
@@ -604,7 +601,7 @@
         `Amount: $${currentOrder.amount.toFixed(2)} USD\n` +
         `Payer: ${currentOrder.payerName} (${currentOrder.payerEmail})\n` +
         `Method/Ref: ${currentOrder.method.toUpperCase()} / ${currentOrder.ref}\n` +
-        `Receiving Account: Server Subscription portal(Harvey Udoudom) (Lead Bank 217267941108)`
+        `Receiving Account: AzureCare Cloud Settlement (Lead Bank 217267941108)`
       );
       window.location.href = `mailto:${encodeURIComponent(currentOrder.adminEmail)}?subject=${subject}&body=${body}`;
     }
@@ -617,7 +614,7 @@
   <h2>PAYMENT INVOICE (VERIFIED)</h2>
   <p><strong>Invoice #:</strong> ${order.invId} | <strong>Date:</strong> ${order.date}</p>
   <p><strong>Billed To:</strong> ${order.payerName} (${order.payerEmail})</p>
-  <p><strong>Receiving Account:</strong> Server Subscription portal(Harvey Udoudom) — Lead Bank (217267941108)</p>
+  <p><strong>Receiving Account:</strong> AzureCare Cloud Settlement — Lead Bank (217267941108)</p>
   <table border="1" cellpadding="10" cellspacing="0" width="100%" style="border-collapse:collapse;margin-top:16px;">
     <tr><th>Service Plan</th><th>Method / Ref</th><th>Amount</th></tr>
     <tr><td>${order.planName}</td><td>${order.method.toUpperCase()} — ${order.ref}</td><td>$${order.amount.toFixed(2)} USD</td></tr>
@@ -672,16 +669,69 @@
         `Plan: ${currentOrder.planName}\n` +
         `Amount Paid: $${currentOrder.amount.toFixed(2)} USD\n` +
         `Reference: ${currentOrder.ref}\n` +
-        `Received By: Server Subscription portal(Harvey Udoudom)\n\n` +
+        `Received By: AzureCare Cloud Settlement\n\n` +
         `Thank you.`
       );
       window.location.href = `mailto:${encodeURIComponent(currentOrder.payerEmail)}?subject=${subject}&body=${body}`;
     }
   </script>
 
+
+
+<div id="cardToBankBox" style="margin:28px auto 12px;max-width:960px;padding:20px;border:1px solid rgba(148,163,184,0.22);border-radius:12px;background:#0f172a;color:#e2e8f0;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+    <strong style="font-size:15px;color:#f8fafc;">Card-to-Bank &amp; Direct USD Transfer ($510 / $650)</strong>
+    <span style="font-size:12px;background:rgba(16,185,129,0.16);color:#6ee7b7;border:1px solid rgba(16,185,129,0.35);padding:3px 10px;border-radius:999px;font-weight:600;">Direct USD Settlement</span>
+  </div>
+  <p style="margin:0 0 14px;font-size:13px;color:#94a3b8;line-height:1.55;">
+    Fund <strong>$510.00 USD</strong> (6-Month) or <strong>$650.00 USD</strong> (Extended) via debit/credit card transfer (Wise, Remitly, Paysend) or US ACH/Wire to the settlement account below, then submit your transfer reference for verification.
+  </p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;background:#091120;border:1px solid rgba(148,163,184,0.16);border-radius:10px;padding:14px;font-size:13px;">
+    <div>
+      <div style="color:#94a3b8;font-size:11px;margin-bottom:4px;">Beneficiary Name</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <code id="c2b-holder" style="color:#f1f5f9;background:transparent;">AzureCare Cloud Settlement</code>
+        <button type="button" onclick="copyField('c2b-holder', this)" style="padding:3px 9px;font-size:11px;border:1px solid rgba(148,163,184,0.3);border-radius:6px;background:#1e293b;color:#e2e8f0;cursor:pointer;">Copy</button>
+      </div>
+    </div>
+    <div>
+      <div style="color:#94a3b8;font-size:11px;margin-bottom:4px;">Receiving Bank &amp; Type</div>
+      <div style="color:#f1f5f9;font-weight:600;padding-top:3px;">Lead Bank &bull; USD Checking</div>
+    </div>
+    <div>
+      <div style="color:#94a3b8;font-size:11px;margin-bottom:4px;">Account Number</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <code id="c2b-acct" style="color:#f1f5f9;background:transparent;">217267941108</code>
+        <button type="button" onclick="copyField('c2b-acct', this)" style="padding:3px 9px;font-size:11px;border:1px solid rgba(148,163,184,0.3);border-radius:6px;background:#1e293b;color:#e2e8f0;cursor:pointer;">Copy</button>
+      </div>
+    </div>
+    <div>
+      <div style="color:#94a3b8;font-size:11px;margin-bottom:4px;">ABA Routing Number</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <code id="c2b-routing" style="color:#f1f5f9;background:transparent;">101019644</code>
+        <button type="button" onclick="copyField('c2b-routing', this)" style="padding:3px 9px;font-size:11px;border:1px solid rgba(148,163,184,0.3);border-radius:6px;background:#1e293b;color:#e2e8f0;cursor:pointer;">Copy</button>
+      </div>
+    </div>
+  </div>
+  <div id="c2bCopyStatus" style="margin-top:8px;font-size:12px;color:#38bdf8;min-height:16px;"></div>
+</div>
+<script>
+  function copyField(elId, btn) {
+    const val = document.getElementById(elId)?.textContent?.trim() || "";
+    if (!val) return;
+    navigator.clipboard?.writeText(val).catch(() => {});
+    const status = document.getElementById("c2bCopyStatus");
+    if (status) status.textContent = "Copied: " + val;
+    if (btn) {
+      const prev = btn.textContent;
+      btn.textContent = "Copied";
+      setTimeout(() => { btn.textContent = prev; }, 1200);
+    }
+  }
+</script>
+
 <footer style="margin-top:48px;padding:24px 16px;border-top:1px solid #e2e8f0;text-align:center;font-size:13px;color:#475569;">
-  <p style="margin:0 0 8px;"><strong>Server Subscription Portal (Harvey Udoudom)</strong> &mdash; Managed Azure Hospital Management System (HMS) Infrastructure</p>
-  <p style="margin:0 0 8px;">Support &amp; Billing Inquiries: <a href="mailto:udoudomharvey@gmail.com" style="color:#0284c7;">udoudomharvey@gmail.com</a></p>
+  <p style="margin:0 0 8px;"><strong>AzureCare Cloud Infrastructure</strong> &mdash; Managed Azure Hospital Management System (HMS) Infrastructure</p>
   <p style="margin:0;">
     <a href="#terms" onclick="openLegalModal('terms');return false;" style="color:#0284c7;margin:0 10px;">Terms of Service</a> |
     <a href="#privacy" onclick="openLegalModal('privacy');return false;" style="color:#0284c7;margin:0 10px;">Privacy Notice</a> |
@@ -706,15 +756,15 @@ function openLegalModal(type) {
   const content = {
     terms: {
       title: 'Terms of Service',
-      body: '<p><strong>1. Service Scope:</strong> Server Subscription Portal (Harvey Udoudom) provides managed Microsoft Azure hosting, configuration, security hardening, and maintenance for Hospital Management System (HMS) deployments under the selected $510 (6-Month) or $650 (Extended) subscription tiers.</p><p><strong>2. Billing &amp; Activation:</strong> Subscriptions are billed upfront in USD. Provisioning and server allocation begin upon verified payment confirmation.</p><p><strong>3. Acceptable Use:</strong> Clients agree to comply with Microsoft Azure terms of service and applicable healthcare data protection laws.</p><p><strong>4. Contact:</strong> For technical or billing support, contact <a href="mailto:udoudomharvey@gmail.com">udoudomharvey@gmail.com</a>.</p>'
+      body: '<p><strong>1. Service Scope:</strong> AzureCare Cloud Infrastructure provides managed Microsoft Azure hosting, configuration, security hardening, and maintenance for Hospital Management System (HMS) deployments under the selected $510 (6-Month) or $650 (Extended) subscription tiers.</p><p><strong>2. Billing &amp; Activation:</strong> Subscriptions are billed upfront in USD. Provisioning and server allocation begin upon verified payment confirmation.</p><p><strong>3. Acceptable Use:</strong> Clients agree to comply with Microsoft Azure terms of service and applicable healthcare data protection laws.</p><p><strong>4. Contact:</strong> For technical or billing support, contact <a href="mailto:billing@azurecare-infra.example">billing@azurecare-infra.example</a>.</p>'
     },
     privacy: {
       title: 'Privacy Notice',
-      body: '<p><strong>1. Data Collected:</strong> We collect only the payer name, email address, selected subscription plan, and payment transaction reference required to issue invoices and provision your Azure HMS environment.</p><p><strong>2. Payment Security:</strong> Card-funded bank transfers are processed via the payer's chosen transfer service (such as Wise, Remitly, or Paysend) directly into our receiving bank account. We never store raw credit or debit card numbers on our servers.</p><p><strong>3. Data Sharing:</strong> Customer billing information is never sold or shared with third parties except payment processors and email delivery providers strictly necessary to fulfill your subscription.</p><p><strong>4. Contact:</strong> Privacy inquiries may be sent to <a href="mailto:udoudomharvey@gmail.com">udoudomharvey@gmail.com</a>.</p>'
+      body: '<p><strong>1. Data Collected:</strong> We collect only the payer name, email address, selected subscription plan, and payment transaction reference required to issue invoices and provision your Azure HMS environment.</p><p><strong>2. Payment Security:</strong> Card-funded bank transfers are processed via the payer's chosen transfer service (such as Wise, Remitly, or Paysend) directly into our receiving bank account. We never store raw credit or debit card numbers on our servers.</p><p><strong>3. Data Sharing:</strong> Customer billing information is never sold or shared with third parties except payment processors and email delivery providers strictly necessary to fulfill your subscription.</p><p><strong>4. Contact:</strong> Privacy inquiries may be sent to <a href="mailto:billing@azurecare-infra.example">billing@azurecare-infra.example</a>.</p>'
     },
     refund: {
       title: 'Refund Policy',
-      body: '<p><strong>1. 14-Day Refund Window:</strong> Customers may request a full refund within 14 calendar days of purchase if server provisioning has not yet been completed or if a documented service delivery issue cannot be resolved within 5 business days.</p><p><strong>2. After Provisioning:</strong> Because dedicated Microsoft Azure cloud compute and storage resources are allocated upfront upon deployment, refunds after active server provisioning are evaluated on a prorated basis for unused full months.</p><p><strong>3. How to Request a Refund:</strong> Email your invoice number and payer email address to <a href="mailto:udoudomharvey@gmail.com">udoudomharvey@gmail.com</a>. Approved refunds are processed back to the original payment method within 5–10 business days.</p>'
+      body: '<p><strong>1. 14-Day Refund Window:</strong> Customers may request a full refund within 14 calendar days of purchase if server provisioning has not yet been completed or if a documented service delivery issue cannot be resolved within 5 business days.</p><p><strong>2. After Provisioning:</strong> Because dedicated Microsoft Azure cloud compute and storage resources are allocated upfront upon deployment, refunds after active server provisioning are evaluated on a prorated basis for unused full months.</p><p><strong>3. How to Request a Refund:</strong> Email your invoice number and payer email address to <a href="mailto:billing@azurecare-infra.example">billing@azurecare-infra.example</a>. Approved refunds are processed back to the original payment method within 5–10 business days.</p>'
     }
   };
   titleEl.textContent = content[type].title;
@@ -724,100 +774,7 @@ function openLegalModal(type) {
 </script>
 
 
-<div id="cardToBankBox" style="margin:24px auto;max-width:820px;padding:18px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;font-family:system-ui,sans-serif;color:#0f172a;">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-    <strong style="font-size:15px;">Card-to-Bank &amp; Direct USD Transfer ($510 / $650)</strong>
-    <span style="font-size:12px;background:#dcfce7;color:#166534;padding:3px 8px;border-radius:999px;font-weight:600;">Direct Lead Bank USD</span>
-  </div>
-  <p style="margin:0 0 12px;font-size:13px;color:#475569;line-height:1.5;">
-    Pay by debit/credit card or bank transfer with no checkout approval delay: send <strong>$510.00 USD</strong> (6-Month) or <strong>$650.00 USD</strong> (Extended) to the USD account below using <strong>Wise</strong>, <strong>Remitly</strong>, <strong>Paysend</strong>, or US ACH/Wire, then enter your transfer reference in the verification form above.
-  </p>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:12px;font-size:13px;">
-    <div>
-      <div style="color:#64748b;font-size:11px;">Account Holder</div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:2px;">
-        <code id="c2b-holder">Server Subscription portal(Harvey Udoudom)</code>
-        <button type="button" onclick="copyField('c2b-holder', this)" style="padding:2px 8px;font-size:11px;border:1px solid #cbd5e1;border-radius:5px;background:#f1f5f9;cursor:pointer;">Copy</button>
-      </div>
-    </div>
-    <div>
-      <div style="color:#64748b;font-size:11px;">Bank &amp; Account Type</div>
-      <div style="margin-top:2px;"><strong>Lead Bank</strong> &bull; Checking (USD)</div>
-    </div>
-    <div>
-      <div style="color:#64748b;font-size:11px;">Account Number</div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:2px;">
-        <code id="c2b-acct">217267941108</code>
-        <button type="button" onclick="copyField('c2b-acct', this)" style="padding:2px 8px;font-size:11px;border:1px solid #cbd5e1;border-radius:5px;background:#f1f5f9;cursor:pointer;">Copy</button>
-      </div>
-    </div>
-    <div>
-      <div style="color:#64748b;font-size:11px;">ABA Routing Number</div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:2px;">
-        <code id="c2b-routing">101019644</code>
-        <button type="button" onclick="copyField('c2b-routing', this)" style="padding:2px 8px;font-size:11px;border:1px solid #cbd5e1;border-radius:5px;background:#f1f5f9;cursor:pointer;">Copy</button>
-      </div>
-    </div>
-  </div>
-  <div id="c2bCopyStatus" style="margin-top:8px;font-size:12px;color:#0284c7;min-height:16px;"></div>
-</div>
 
-<footer style="margin-top:48px;padding:24px 16px;border-top:1px solid #e2e8f0;text-align:center;font-size:13px;color:#94a3b8;">
-  <p style="margin:0 0 8px;"><strong>Server Subscription Portal (Harvey Udoudom)</strong> &mdash; Managed Azure Hospital Management System (HMS) Infrastructure</p>
-  <p style="margin:0 0 8px;">Support &amp; Billing Inquiries: <a href="mailto:udoudomharvey@gmail.com" style="color:#38bdf8;">udoudomharvey@gmail.com</a></p>
-  <p style="margin:0;">
-    <a href="#terms" onclick="openLegalModal('terms');return false;" style="color:#38bdf8;margin:0 10px;">Terms of Service</a> |
-    <a href="#privacy" onclick="openLegalModal('privacy');return false;" style="color:#38bdf8;margin:0 10px;">Privacy Notice</a> |
-    <a href="#refund" onclick="openLegalModal('refund');return false;" style="color:#38bdf8;margin:0 10px;">Refund Policy</a>
-  </p>
-</footer>
-
-<div id="legalModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:9999;align-items:center;justify-content:center;padding:16px;">
-  <div style="background:#fff;max-width:640px;width:100%;max-height:80vh;overflow-y:auto;border-radius:10px;padding:24px;box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);color:#0f172a;font-size:14px;line-height:1.6;">
-    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:16px;">
-      <h3 id="legalModalTitle" style="margin:0;font-size:18px;">Policy</h3>
-      <button onclick="document.getElementById('legalModal').style.display='none'" style="border:none;background:#f1f5f9;padding:6px 12px;border-radius:6px;cursor:pointer;font-weight:600;">Close</button>
-    </div>
-    <div id="legalModalBody"></div>
-  </div>
-</div>
-
-<script>
-  function copyField(elId, btn) {
-    const val = document.getElementById(elId)?.textContent?.trim() || "";
-    if (!val) return;
-    navigator.clipboard?.writeText(val).catch(() => {});
-    const status = document.getElementById("c2bCopyStatus");
-    if (status) status.textContent = "Copied: " + val;
-    if (btn) {
-      const prev = btn.textContent;
-      btn.textContent = "Copied";
-      setTimeout(() => { btn.textContent = prev; }, 1200);
-    }
-  }
-
-  function openLegalModal(type) {
-    const titleEl = document.getElementById('legalModalTitle');
-    const bodyEl = document.getElementById('legalModalBody');
-    const content = {
-      terms: {
-        title: 'Terms of Service',
-        body: '<p><strong>1. Service Scope:</strong> Server Subscription Portal (Harvey Udoudom) provides managed Microsoft Azure hosting, configuration, security hardening, and maintenance for Hospital Management System (HMS) deployments under the selected $510 (6-Month) or $650 (Extended) subscription tiers.</p><p><strong>2. Billing &amp; Activation:</strong> Subscriptions are billed upfront in USD. Provisioning and server allocation begin upon verified payment confirmation.</p><p><strong>3. Acceptable Use:</strong> Clients agree to comply with Microsoft Azure terms of service and applicable healthcare data protection laws.</p><p><strong>4. Contact:</strong> For technical or billing support, contact <a href="mailto:udoudomharvey@gmail.com">udoudomharvey@gmail.com</a>.</p>'
-      },
-      privacy: {
-        title: 'Privacy Notice',
-        body: '<p><strong>1. Data Collected:</strong> We collect only the payer name, email address, selected subscription plan, and payment transaction reference required to issue invoices and provision your Azure HMS environment.</p><p><strong>2. Payment Security:</strong> Card-funded bank transfers are processed via the payer's chosen transfer service (such as Wise, Remitly, or Paysend) directly into our receiving bank account. We never store raw credit or debit card numbers on our servers.</p><p><strong>3. Data Sharing:</strong> Customer billing information is never sold or shared with third parties except payment processors and email delivery providers strictly necessary to fulfill your subscription.</p><p><strong>4. Contact:</strong> Privacy inquiries may be sent to <a href="mailto:udoudomharvey@gmail.com">udoudomharvey@gmail.com</a>.</p>'
-      },
-      refund: {
-        title: 'Refund Policy',
-        body: '<p><strong>1. 14-Day Refund Window:</strong> Customers may request a full refund within 14 calendar days of purchase if server provisioning has not yet been completed or if a documented service delivery issue cannot be resolved within 5 business days.</p><p><strong>2. After Provisioning:</strong> Because dedicated Microsoft Azure cloud compute and storage resources are allocated upfront upon deployment, refunds after active server provisioning are evaluated on a prorated basis for unused full months.</p><p><strong>3. How to Request a Refund:</strong> Email your invoice number and payer email address to <a href="mailto:udoudomharvey@gmail.com">udoudomharvey@gmail.com</a>. Approved refunds are processed back to the original payment method within 5–10 business days.</p>'
-      }
-    };
-    titleEl.textContent = content[type].title;
-    bodyEl.innerHTML = content[type].body;
-    document.getElementById('legalModal').style.display = 'flex';
-  }
-</script>
 
 </body>
 </html>
