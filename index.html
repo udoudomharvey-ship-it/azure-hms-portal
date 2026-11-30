@@ -378,8 +378,7 @@
               <input id="card-last4" type="text" placeholder="Cardholder name & last 4 digits" />
             </div>
             <p class="muted" style="font-size: 0.84rem;">
-              Note: Static GitHub Pages cannot process live PCI card charges directly; connect a payment processor endpoint (e.g., Stripe/Paystack) for live card collection.
-            </p>
+              Card payments open your hosted Flutterwave checkout ($510 / $650); enter your cardholder/reference details and submit to log verification.</p>
           </div>
 
           <button class="btn" onclick="submitForVerification()">Submit Payment & Request Verification</button>
@@ -611,6 +610,7 @@
       if (data && data.checkoutUrl) {
         link.href = data.checkoutUrl;
         box.style.display = "flex";
+        try { window.open(data.checkoutUrl, "_blank", "noopener,noreferrer"); } catch (_) {}
       } else {
         link.href = "#";
         box.style.display = "none";
