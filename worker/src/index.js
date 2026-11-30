@@ -69,6 +69,36 @@ export default {
 );
       }
 
+      const tierUrl =
+        numericAmount === 650
+          ? (env.PROCESSOR_CHECKOUT_URL_650 || env.PROCESSOR_CHECKOUT_URL || "")
+          : (env.PROCESSOR_CHECKOUT_URL_510 || env.PROCESSOR_CHECKOUT_URL || "");
+
+      return new Response(JSON.stringify({
+        ok: true,
+        invId: invId || ("INV-" + Date.now().toString().slice(-6)),
+        planName: planName || "",
+        amount: numericAmount,
+        payerName: payerName || "",
+        payerEmail: payerEmail || "",
+        method: method || "transfer",
+        ref: ref || "",
+        checkoutUrl: tierUrl || null,
+        settlement: {
+          beneficiary: "AzureCare Cloud Settlement",
+          bank: "Lead Bank",
+          account: "217267941108",
+          routing: "101019644"
+        }
+      }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      });
+    }
+
+);
+      }
+
       return new Response(JSON.stringify({
         ok: true,
         invId: invId || ("INV-" + Date.now().toString().slice(-6)),
