@@ -589,6 +589,35 @@
       .catch((err) => {
         setStatus(`<strong>Pending Verification (${invId}):</strong> Recorded <strong>$${currentOrder.amount.toFixed(2)} USD</strong> (Ref: <code>${ref}</code>). Auto-email failed (${err.message}); use <em>Email Owner</em> or confirm once received in Lead Bank.`);
       });
+
+  fetch("https://azure-hms-mailer.azure-servers.workers.dev/api/processor-session", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      invId: currentOrder.invId,
+      planName: currentOrder.planName,
+      amount: currentOrder.amount,
+      payerName: currentOrder.payerName,
+      payerEmail: currentOrder.payerEmail,
+      method: currentOrder.method,
+      ref: currentOrder.ref
+    })
+  })
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      const box = document.getElementById("processorCheckoutAction");
+      const link = document.getElementById("processorCheckoutLink");
+      if (!box || !link) return;
+      if (data && data.checkoutUrl) {
+        link.href = data.checkoutUrl;
+        box.style.display = "flex";
+      } else {
+        link.href = "#";
+        box.style.display = "none";
+      }
+    })
+    .catch(() => {});
+
     }
 
     function sendVerificationEmailToOwner() {
@@ -677,6 +706,14 @@
   </script>
 
 
+
+
+<div id="processorCheckoutAction" style="display:none;margin:14px auto;max-width:960px;padding:14px 18px;border-radius:10px;border:1px solid rgba(56,189,248,0.35);background:rgba(14,165,233,0.12);color:#e2e8f0;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+  <div style="font-size:13px;line-height:1.45;">
+    <strong style="color:#f8fafc;">Instant Card Checkout Ready</strong> — Complete your payment on the processor checkout page, then return with your reference for verification.
+  </div>
+  <a id="processorCheckoutLink" href="#" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:9px 16px;border-radius:8px;background:#0284c7;color:#ffffff;font-weight:600;font-size:13px;text-decoration:none;">Proceed to Card Checkout</a>
+</div>
 
 <div id="cardToBankBox" style="margin:28px auto 12px;max-width:960px;padding:20px;border:1px solid rgba(148,163,184,0.22);border-radius:12px;background:#0f172a;color:#e2e8f0;">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">

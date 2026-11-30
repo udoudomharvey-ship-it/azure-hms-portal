@@ -30,12 +30,43 @@ export default {
 
     if (url.pathname === "/api/processor-session") {
       const { invId, planName, amount, payerName, payerEmail, method, ref } = payload;
+      const numericAmount = Number(amount);
       const allowedAmounts = [510, 650];
-      if (!allowedAmounts.includes(Number(amount))) {
+      if (!allowedAmounts.includes(numericAmount)) {
         return new Response(JSON.stringify({ error: "Invalid subscription tier amount" }), {
           status: 400,
           headers: { ...corsHeaders, "Content-Type": "application/json" }
         });
+      }
+
+      const tierUrl =
+        numericAmount === 650
+          ? (env.PROCESSOR_CHECKOUT_URL_650 || env.PROCESSOR_CHECKOUT_URL || "")
+          : (env.PROCESSOR_CHECKOUT_URL_510 || env.PROCESSOR_CHECKOUT_URL || "");
+
+      return new Response(JSON.stringify({
+        ok: true,
+        invId: invId || ("INV-" + Date.now().toString().slice(-6)),
+        planName: planName || "",
+        amount: numericAmount,
+        payerName: payerName || "",
+        payerEmail: payerEmail || "",
+        method: method || "transfer",
+        ref: ref || "",
+        checkoutUrl: tierUrl || null,
+        settlement: {
+          beneficiary: "AzureCare Cloud Settlement",
+          bank: "Lead Bank",
+          account: "217267941108",
+          routing: "101019644"
+        }
+      }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      });
+    }
+
+);
       }
 
       return new Response(JSON.stringify({
