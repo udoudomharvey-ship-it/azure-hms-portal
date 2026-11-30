@@ -7,5 +7,5 @@ FROM_EMAIL = "onboarding@resend.dev"
 DEFAULT_OWNER_EMAIL = "udoudomharvey@gmail.com"
 
 # Optional hosted checkout URLs for $510 and $650 tiers (or PROCESSOR_CHECKOUT_URL fallback)
-PROCESSOR_CHECKOUT_URL_510 = ""
-PROCESSOR_CHECKOUT_URL_650 = ""
+PROCESSOR_CHECKOUT_URL_510 = "https://flutterwave.com/pay/fqpsjqntsevk"
+PROCESSOR_CHECKOUT_URL_650 = "https://flutterwave.com/pay/kxybvqwdjxr3"
