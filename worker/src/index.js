@@ -67,7 +67,6 @@ export default {
     }
 
 );
-      }
 
       const tierUrl =
         numericAmount === 650
@@ -97,7 +96,6 @@ export default {
     }
 
 );
-      }
 
       return new Response(JSON.stringify({
         ok: true,
