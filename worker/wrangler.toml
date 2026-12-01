@@ -5,6 +5,7 @@ compatibility_date = "2026-11-01"
 [vars]
 FROM_EMAIL = "onboarding@resend.dev"
 DEFAULT_OWNER_EMAIL = "udoudomharvey@gmail.com"
+ALLOWED_ORIGIN = "https://udoudomharvey-ship-it.github.io"
 
 # Optional hosted checkout URLs for $510 and $650 tiers (or PROCESSOR_CHECKOUT_URL fallback)
 PROCESSOR_CHECKOUT_URL_510 = "https://flutterwave.com/pay/fqpsjqntsevk"

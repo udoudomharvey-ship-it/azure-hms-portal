@@ -275,10 +275,10 @@
       <div class="card">
         <h2>How Subscription & Verification Works</h2>
         <ul>
-          <li><strong>Step 1 — Select Term & Plan:</strong> Choose the 6-month ($510 USD) or $650 USD Azure HMS server tier.</li>
-          <li><strong>Step 2 — Submit Payment Details:</strong> Pay via Card-to-Bank (Wise, Remitly, Paysend) or Direct USD Bank Transfer and enter your payer email for invoice delivery.</li>
-          <li><strong>Step 3 — Owner Verification Gate:</strong> The portal dispatches a verification notification to the account owner and holds confirmation until payment receipt is verified.</li>
-          <li><strong>Step 4 — Invoice Issuance:</strong> Once confirmed, an official payment invoice is unlocked for immediate download/printing and dispatched to the payer's email.</li>
+          <li><strong>Step 1 — Select a Plan:</strong> Choose the 6-Month plan ($510 USD) or Annual plan ($650 USD).</li>
+          <li><strong>Step 2 — Choose a Payment Method:</strong> Pay by Lead Bank USD transfer or secure Flutterwave card checkout.</li>
+          <li><strong>Step 3 — Submit Payment Confirmation:</strong> Enter your bank transfer reference or Flutterwave confirmation notice so the payment can be verified.</li>
+          <li><strong>Step 4 — Receipt:</strong> An official receipt is emailed after the payment has been verified.</li>
         </ul>
         <button class="btn" onclick="goTo('plans-page')">Continue to Server Plans</button>
       </div>
@@ -293,7 +293,7 @@
 
       <div class="grid-2">
         <div class="card">
-          <h3>Azure HMS Standard (6-Month Term)</h3>
+          <h3>Azure HMS 6-Month Plan</h3>
           <div class="price">$510 <span style="font-size:0.95rem; color:var(--muted); font-weight:400;">USD / 6 months</span></div>
           <p class="muted">Balanced compute and managed database capacity for clinics and single-facility HMS deployments.</p>
           <ul>
@@ -302,12 +302,12 @@
             <li>HTTPS/TLS security, firewall rules, and uptime monitoring</li>
             <li>Supports EHR, patient registration, billing, and inventory modules</li>
           </ul>
-          <button class="btn" onclick="selectPlan('Azure HMS Standard (6-Month Term)', 510, '6 Months')">Select $510 Plan</button>
+          <button class="btn" onclick="selectPlan(510)">Select 6-Month Plan</button>
         </div>
 
         <div class="card">
-          <h3>Azure HMS Scale & High-IOPS Tier</h3>
-          <div class="price">$650 <span style="font-size:0.95rem; color:var(--muted); font-weight:400;">USD</span></div>
+          <h3>Azure HMS Annual Plan</h3>
+          <div class="price">$650 <span style="font-size:0.95rem; color:var(--muted); font-weight:400;">USD / year</span></div>
           <p class="muted">Higher memory, storage throughput, and redundancy headroom for multi-department or high-concurrency HMS operations.</p>
           <ul>
             <li>Expanded vCPU, RAM, and low-latency NVMe/SSD database IOPS</li>
@@ -315,7 +315,7 @@
             <li>Priority backup retention and performance telemetry alerts</li>
             <li>Designed for heavy lab/imaging metadata and concurrent ward terminals</li>
           </ul>
-          <button class="btn" onclick="selectPlan('Azure HMS Scale & High-IOPS Tier', 650, 'Subscription Package')">Select $650 Plan</button>
+          <button class="btn" onclick="selectPlan(650)">Select Annual Plan</button>
         </div>
       </div>
 
@@ -324,153 +324,61 @@
       </div>
     </section>
 
-    <!-- PAGE 3: PAYMENT, OWNER VERIFICATION & INVOICE -->
+    <!-- PAGE 3: CUSTOMER PAYMENT -->
     <section id="payment-page" class="page">
-      <div class="grid-2">
-        <div class="card">
-          <h2>Checkout & Payment Submission</h2>
-          <div class="field">
-            <label for="plan-select">Selected Server Plan</label>
-            <select id="plan-select" onchange="syncPlanFromSelect()">
-              <option value="510" data-name="Azure HMS Standard (6-Month Term)" data-term="6 Months">Azure HMS Standard (6-Month Term) — $510 USD</option>
-              <option value="650" data-name="Azure HMS Scale & High-IOPS Tier" data-term="Subscription Package">Azure HMS Scale & High-IOPS Tier — $650 USD</option>
-            </select>
-          </div>
+      <div class="card">
+        <h2>Choose a Plan and Payment Method</h2>
+        <div class="field">
+          <label for="plan-select">Selected Plan</label>
+          <select id="plan-select" onchange="syncPlanFromSelect()">
+            <option value="510" data-name="Azure HMS Standard (6-Month Plan)" data-term="6 Months">6-Month Plan — $510 USD</option>
+            <option value="650" data-name="Azure HMS Annual Plan" data-term="1 Year">Annual Plan — $650 USD</option>
+          </select>
+          <p class="muted" style="margin-top: 6px;">Amount due: <strong id="selected-plan-amount">$510 USD</strong></p>
+        </div>
 
-          <div class="field">
-            <label for="payer-name">Payer / Organization Name</label>
-            <input id="payer-name" type="text" placeholder="e.g., St. Jude Medical Center" required />
-          </div>
+        <div class="field">
+          <label for="payer-name">Payer / Organization Name</label>
+          <input id="payer-name" type="text" placeholder="e.g., St. Jude Medical Center" required />
+        </div>
 
-          <div class="field">
-            <label for="payer-email">Payer Email (for Invoice Delivery)</label>
-            <input id="payer-email" type="email" placeholder="billing@hospital.org" required />
-          </div>
+        <div class="field">
+          <label for="payer-email">Payer Email (for receipt delivery)</label>
+          <input id="payer-email" type="email" placeholder="billing@hospital.org" required />
+        </div>
 
-          <input type="hidden" id="admin-email" value="">
+        <div class="field">
+          <label for="pay-method">Payment Method</label>
+          <select id="pay-method" onchange="toggleMethodFields()">
+            <option value="transfer">Bank Transfer</option>
+            <option value="card">Card Payment</option>
+          </select>
+        </div>
 
-          <div class="field">
-            <label for="pay-method">Payment Method</label>
-            <select id="pay-method" onchange="toggleMethodFields()">
-              <option value="transfer">Bank Transfer (Grey USD Account)</option>
-              <option value="card">Card Payment</option>
-            </select>
-          </div>
-
-          <div id="transfer-box" class="card" style="background: var(--surface-2); margin-bottom: 14px;">
-            <h3>Grey USD Receiving Account</h3>
-            <div class="kv-row"><span>Account Name</span><strong>AzureCare Cloud Settlement</strong></div>
-            <div class="kv-row"><span>Account Number</span><strong>217267941108</strong></div>
-            <div class="kv-row"><span>Bank Name</span><strong>Lead</strong></div>
-            <div class="kv-row"><span>ACH / Wire Routing</span><strong>101019644</strong></div>
-            <div class="kv-row"><span>Account Type</span><strong>Checking</strong></div>
-            <div class="kv-row"><span>Bank Address</span><strong>1801 Main St., Kansas City, MO 64108</strong></div>
-            <div class="field" style="margin-top: 12px; margin-bottom: 0;">
-              <label for="transfer-ref">Transfer Reference / Sender Note</label>
-              <input id="transfer-ref" type="text" placeholder="e.g., GREY-USD-98412" />
-            </div>
-          </div>
-
-          <div id="card-box" class="card" style="background: var(--surface-2); margin-bottom: 14px; display: none;">
-            <h3>Card Details</h3>
-            <div class="field">
-              <label for="card-last4">Cardholder / Last 4 Digits or Reference</label>
-              <input id="card-last4" type="text" placeholder="Cardholder name & last 4 digits" />
-            </div>
-            <p class="muted" style="font-size: 0.84rem;">
-              Card payments open your hosted Flutterwave checkout ($510 / $650); enter your cardholder/reference details and submit to log verification.</p>
-          </div>
-
-          <button class="btn" onclick="submitForVerification()">Submit Payment & Request Verification</button>
-          <div id="status-notice" class="notice">
-            Status: <strong>No payment submitted yet.</strong>
+        <div id="transfer-box" class="card" style="background: var(--surface-2); margin-bottom: 14px;">
+          <h3>Lead Bank USD Receiving Account</h3>
+          <div class="kv-row"><span>Account Name</span><strong>Server Subscription portal / Harvey Udoudom</strong></div>
+          <div class="kv-row"><span>Account Number</span><strong>217267941108</strong></div>
+          <div class="kv-row"><span>Bank Name</span><strong>Lead Bank</strong></div>
+          <div class="kv-row"><span>Currency</span><strong>USD</strong></div>
+          <div class="field" style="margin-top: 12px; margin-bottom: 0;">
+            <label for="transfer-ref">Transfer Reference</label>
+            <input id="transfer-ref" type="text" placeholder="Enter the reference shown on your transfer" />
           </div>
         </div>
 
-        <div class="card">
-          <h2>Owner Verification & Invoice Gate</h2>
-          <p class="muted" style="margin-bottom: 12px;">
-            Payment confirmation is held until verified on the owner's side. Once confirmed, the downloadable invoice unlocks and can be sent to the payer's email.
-          </p>
-
-          <div class="kv-row">
-            <span>Verification State</span>
-            <span id="verify-badge" class="badge pending">Awaiting Submission</span>
-          </div>
-          <div class="kv-row">
-            <span>Invoice Reference</span>
-            <strong id="inv-code-preview">—</strong>
-          </div>
-          <div class="kv-row">
-            <span>Amount Due</span>
-            <strong id="inv-amount-preview">$510.00 USD</strong>
-          </div>
-
-          <div class="actions-row">
-            <button id="send-admin-mail-btn" class="btn secondary" onclick="sendVerificationEmailToOwner()" disabled>
-              Email Owner for Verification
-            </button>
-            <button id="confirm-payment-btn" class="btn success" onclick="confirmPaymentReceived()" disabled>
-              Confirm Payment Received (Owner)
-            </button>
-          </div>
-
-          <div class="actions-row" style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);">
-            <button id="download-inv-btn" class="btn" onclick="downloadInvoiceFile()" disabled>
-              Download Invoice (.HTML)
-            </button>
-            <button id="print-inv-btn" class="btn secondary" onclick="window.print()" disabled>
-              Print / Save PDF
-            </button>
-            <button id="email-payer-btn" class="btn warn" onclick="emailInvoiceToPayer()" disabled>
-              Send Invoice to Payer Email
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- GENERATED INVOICE -->
-      <div id="invoice-output" class="invoice-box">
-        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; border-bottom:1px solid #cbd5e1; padding-bottom:14px;">
-          <div>
-            <h2 style="color:#0f172a; margin-bottom:4px;">PAYMENT INVOICE — PAID / VERIFIED</h2>
-            <div class="muted-dark">AzureCare Cloud Infrastructure (HMS Hosting)</div>
-          </div>
-          <div style="text-align:right;">
-            <div><strong>Invoice #:</strong> <span id="out-inv-id"></span></div>
-            <div class="muted-dark"><strong>Date:</strong> <span id="out-date"></span></div>
+        <div id="card-box" class="card" style="background: var(--surface-2); margin-bottom: 14px; display: none;">
+          <h3>Flutterwave Card Payment</h3>
+          <p class="muted" style="margin-bottom: 12px;">Continue to the secure Flutterwave checkout for <strong id="card-checkout-amount">$510 USD</strong>. After paying, return here and enter the transaction reference or payment confirmation notice.</p>
+          <button type="button" class="btn secondary" onclick="startCardCheckout()">Continue to Secure Card Checkout</button>
+          <div class="field" style="margin-top: 14px; margin-bottom: 0;">
+            <label for="card-confirmation">Flutterwave Transaction Reference / Confirmation Notice</label>
+            <textarea id="card-confirmation" rows="3" placeholder="Enter the Flutterwave transaction reference or confirmation notice"></textarea>
           </div>
         </div>
 
-        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin:16px 0;">
-          <div>
-            <div class="muted-dark"><strong>Billed To</strong></div>
-            <div id="out-payer-name"></div>
-            <div id="out-payer-email" class="muted-dark"></div>
-          </div>
-          <div>
-            <div class="muted-dark"><strong>Receiving Account</strong></div>
-            <div>AzureCare Cloud Settlement</div>
-            <div class="muted-dark">Lead Bank • Acc: 217267941108</div>
-          </div>
-        </div>
-
-        <table style="width:100%; border-collapse:collapse; margin-top:10px;">
-          <thead>
-            <tr style="background:#f1f5f9; text-align:left;">
-              <th style="padding:10px; border-bottom:1px solid #cbd5e1;">Description</th>
-              <th style="padding:10px; border-bottom:1px solid #cbd5e1;">Method / Ref</th>
-              <th style="padding:10px; border-bottom:1px solid #cbd5e1; text-align:right;">Amount (USD)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td style="padding:10px; border-bottom:1px solid #e2e8f0;" id="out-plan"></td>
-              <td style="padding:10px; border-bottom:1px solid #e2e8f0;" id="out-ref"></td>
-              <td style="padding:10px; border-bottom:1px solid #e2e8f0; text-align:right;" id="out-amount"></td>
-            </tr>
-          </tbody>
-        </table>
+        <button id="submit-notice-btn" type="button" class="btn" onclick="submitPaymentNotice()">Submit Payment Confirmation for Verification</button>
+        <div id="status-notice" class="notice" role="status" aria-live="polite">No payment confirmation submitted yet.</div>
       </div>
     </section>
   </main>
@@ -491,7 +399,7 @@
       btn.addEventListener('click', () => goTo(btn.dataset.target));
     });
 
-    function selectPlan(name, amount, term) {
+    function selectPlan(amount) {
       const sel = document.getElementById('plan-select');
       for (const opt of sel.options) {
         if (Number(opt.value) === Number(amount)) {
@@ -499,13 +407,15 @@
           break;
         }
       }
-      document.getElementById('inv-amount-preview').textContent = `$${Number(amount).toFixed(2)} USD`;
+      syncPlanFromSelect();
       goTo('payment-page');
     }
 
     function syncPlanFromSelect() {
       const sel = document.getElementById('plan-select');
-      document.getElementById('inv-amount-preview').textContent = `$${Number(sel.value).toFixed(2)} USD`;
+      const amount = `$${Number(sel.value).toFixed(0)} USD`;
+      document.getElementById('selected-plan-amount').textContent = amount;
+      document.getElementById('card-checkout-amount').textContent = amount;
     }
 
     function toggleMethodFields() {
@@ -515,257 +425,117 @@
     }
 
     function setStatus(msg) {
-      document.getElementById('status-notice').innerHTML = msg;
+      document.getElementById('status-notice').textContent = msg;
     }
 
-    function submitForVerification() {
+    function getPaymentOrder(method, ref) {
       const sel = document.getElementById('plan-select');
       const opt = sel.options[sel.selectedIndex];
       const payerName = document.getElementById('payer-name').value.trim();
       const payerEmail = document.getElementById('payer-email').value.trim();
-      const adminEmail = document.getElementById('admin-email').value.trim();
-      const method = document.getElementById('pay-method').value;
-      const ref = method === 'transfer'
-        ? (document.getElementById('transfer-ref').value.trim() || 'TRANSFER-REF-PENDING')
-        : (document.getElementById('card-last4').value.trim() || 'CARD-TO-BANK-PENDING');
+      const amount = Number(sel.value);
+      const existingOrder = currentOrder && currentOrder.amount === amount &&
+        currentOrder.planName === opt.dataset.name && currentOrder.payerName === payerName &&
+        currentOrder.payerEmail === payerEmail && currentOrder.method === method;
+      return {
+        invId: existingOrder ? currentOrder.invId : `INV-${Date.now().toString().slice(-6)}`,
+        planName: opt.dataset.name,
+        amount,
+        payerName,
+        payerEmail,
+        method,
+        ref
+      };
+    }
 
+    async function startCardCheckout() {
+      const payerName = document.getElementById('payer-name').value.trim();
+      const payerEmail = document.getElementById('payer-email').value.trim();
       if (!payerName || !payerEmail) {
-        setStatus('<strong style="color:#fca5a5;">Error:</strong> Please enter both Payer Name and Payer Email.');
+        setStatus('Please enter your name and email before continuing to card checkout.');
         return;
       }
 
-      const invId = 'INV-' + Date.now().toString().slice(-6);
-      currentOrder = {
-        invId,
-        date: new Date().toISOString().split('T')[0],
-        planName: opt.dataset.name,
-        amount: Number(sel.value),
-        payerName,
-        payerEmail,
-        adminEmail,
-        method,
-        ref,
-        verified: false
-      };
+      const checkoutWindow = window.open('', '_blank');
+      currentOrder = getPaymentOrder('card', '');
+      setStatus('Opening secure Flutterwave checkout…');
 
-      document.getElementById('inv-code-preview').textContent = invId;
-      document.getElementById('inv-amount-preview').textContent = `$${currentOrder.amount.toFixed(2)} USD`;
+      try {
+        const response = await fetch('https://azure-hms-mailer.azure-servers.workers.dev/api/processor-session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            invId: currentOrder.invId,
+            planName: currentOrder.planName,
+            amount: currentOrder.amount,
+            payerName: currentOrder.payerName,
+            payerEmail: currentOrder.payerEmail,
+            method: 'card'
+          })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
 
-      const badge = document.getElementById('verify-badge');
-      badge.className = 'badge pending';
-      badge.textContent = 'Awaiting Owner Verification';
+        const expectedCheckoutUrl = currentOrder.amount === 510
+          ? 'https://flutterwave.com/pay/fqpsjqntsevk'
+          : 'https://flutterwave.com/pay/kxybvqwdjxr3';
+        if (data.checkoutUrl !== expectedCheckoutUrl) throw new Error('Checkout link is unavailable for this plan.');
 
-      document.getElementById('send-admin-mail-btn').disabled = false;
-      document.getElementById('confirm-payment-btn').disabled = false;
-      document.getElementById('download-inv-btn').disabled = true;
-      document.getElementById('print-inv-btn').disabled = true;
-      document.getElementById('email-payer-btn').disabled = true;
-      document.getElementById('invoice-output').classList.remove('visible');
-
-      setStatus(`<strong>Pending Verification (${invId}):</strong> Payment submitted for <strong>$${currentOrder.amount.toFixed(2)} USD</strong>. Sending notification to <strong>${adminEmail || 'account owner'}</strong>...`);
-
-      fetch("https://azure-hms-mailer.azure-servers.workers.dev/api/notify-owner", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          invId: currentOrder.invId,
-          planName: currentOrder.planName,
-          amount: currentOrder.amount,
-          payerName: currentOrder.payerName,
-          payerEmail: currentOrder.payerEmail,
-          adminEmail: currentOrder.adminEmail,
-          method: currentOrder.method,
-          ref: currentOrder.ref
-        })
-      })
-      .then(async (res) => {
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          throw new Error(data.error || `HTTP ${res.status}`);
+        if (checkoutWindow && !checkoutWindow.closed) {
+          checkoutWindow.location.href = data.checkoutUrl;
+          setStatus('Flutterwave checkout opened. After paying, return here and submit your transaction reference or confirmation notice.');
+        } else {
+          window.location.assign(data.checkoutUrl);
         }
-        setStatus(`<strong>Pending Verification (${invId}):</strong> Notification sent via email for <strong>$${currentOrder.amount.toFixed(2)} USD</strong> (Ref: <code>${ref}</code>). Confirm once received in Lead Bank (217267941108).`);
-      })
-      .catch((err) => {
-        setStatus(`<strong>Pending Verification (${invId}):</strong> Recorded <strong>$${currentOrder.amount.toFixed(2)} USD</strong> (Ref: <code>${ref}</code>). Auto-email failed (${err.message}); use <em>Email Owner</em> or confirm once received in Lead Bank.`);
-      });
-
-  fetch("https://azure-hms-mailer.azure-servers.workers.dev/api/processor-session", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      invId: currentOrder.invId,
-      planName: currentOrder.planName,
-      amount: currentOrder.amount,
-      payerName: currentOrder.payerName,
-      payerEmail: currentOrder.payerEmail,
-      method: currentOrder.method,
-      ref: currentOrder.ref
-    })
-  })
-    .then(r => r.ok ? r.json() : null)
-    .then(data => {
-      const box = document.getElementById("processorCheckoutAction");
-      const link = document.getElementById("processorCheckoutLink");
-      if (!box || !link) return;
-      if (data && data.checkoutUrl) {
-        link.href = data.checkoutUrl;
-        box.style.display = "flex";
-        try { window.open(data.checkoutUrl, "_blank", "noopener,noreferrer"); } catch (_) {}
-      } else {
-        link.href = "#";
-        box.style.display = "none";
+      } catch (error) {
+        if (checkoutWindow && !checkoutWindow.closed) checkoutWindow.close();
+        setStatus(`Unable to open card checkout: ${error.message}`);
       }
-    })
-    .catch(() => {});
-
     }
 
-    function sendVerificationEmailToOwner() {
-      if (!currentOrder) return;
-      const subject = encodeURIComponent(`Verify Payment ${currentOrder.invId} — $${currentOrder.amount} USD`);
-      const body = encodeURIComponent(
-        `Payment verification requested:\n` +
-        `Invoice ID: ${currentOrder.invId}\n` +
-        `Plan: ${currentOrder.planName}\n` +
-        `Amount: $${currentOrder.amount.toFixed(2)} USD\n` +
-        `Payer: ${currentOrder.payerName} (${currentOrder.payerEmail})\n` +
-        `Method/Ref: ${currentOrder.method.toUpperCase()} / ${currentOrder.ref}\n` +
-        `Receiving Account: AzureCare Cloud Settlement (Lead Bank 217267941108)`
-      );
-      window.location.href = `mailto:${encodeURIComponent(currentOrder.adminEmail)}?subject=${subject}&body=${body}`;
+    async function submitPaymentNotice() {
+      const method = document.getElementById('pay-method').value;
+      const ref = method === 'transfer'
+        ? document.getElementById('transfer-ref').value.trim()
+        : document.getElementById('card-confirmation').value.trim();
+      const order = getPaymentOrder(method, ref);
+      if (!order.payerName || !order.payerEmail) {
+        setStatus('Please enter both your name and email address.');
+        return;
+      }
+      if (!ref) {
+        setStatus(method === 'transfer'
+          ? 'Please enter the reference shown on your bank transfer.'
+          : 'Please enter your Flutterwave transaction reference or confirmation notice.');
+        return;
+      }
+
+      currentOrder = order;
+      const submitButton = document.getElementById('submit-notice-btn');
+      submitButton.disabled = true;
+      setStatus(`Submitting payment confirmation ${order.invId} for owner verification…`);
+
+      try {
+        const response = await fetch('https://azure-hms-mailer.azure-servers.workers.dev/api/notify-owner', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(order)
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+        setStatus(`Payment confirmation ${order.invId} was submitted. A receipt will be emailed after your payment has been verified.`);
+      } catch (error) {
+        setStatus(`Unable to submit payment confirmation: ${error.message}`);
+      } finally {
+        submitButton.disabled = false;
+      }
     }
 
-    function buildInvoiceHTML(order) {
-      return `<!DOCTYPE html>
-<html lang="en">
-<head><meta charset="UTF-8"><title>${order.invId} — Payment Invoice</title></head>
-<body style="font-family:Arial,sans-serif;max-width:720px;margin:40px auto;color:#0f172a;">
-  <h2>PAYMENT INVOICE (VERIFIED)</h2>
-  <p><strong>Invoice #:</strong> ${order.invId} | <strong>Date:</strong> ${order.date}</p>
-  <p><strong>Billed To:</strong> ${order.payerName} (${order.payerEmail})</p>
-  <p><strong>Receiving Account:</strong> AzureCare Cloud Settlement — Lead Bank (217267941108)</p>
-  <table border="1" cellpadding="10" cellspacing="0" width="100%" style="border-collapse:collapse;margin-top:16px;">
-    <tr><th>Service Plan</th><th>Method / Ref</th><th>Amount</th></tr>
-    <tr><td>${order.planName}</td><td>${order.method.toUpperCase()} — ${order.ref}</td><td>$${order.amount.toFixed(2)} USD</td></tr>
-  </table>
-</body>
-</html>`;
-    }
-
-    function confirmPaymentReceived() {
-      if (!currentOrder) return;
-      currentOrder.verified = true;
-
-      const badge = document.getElementById('verify-badge');
-      badge.className = 'badge verified';
-      badge.textContent = 'Payment Confirmed';
-
-      document.getElementById('download-inv-btn').disabled = false;
-      document.getElementById('print-inv-btn').disabled = false;
-      document.getElementById('email-payer-btn').disabled = false;
-
-      document.getElementById('out-inv-id').textContent = currentOrder.invId;
-      document.getElementById('out-date').textContent = currentOrder.date;
-      document.getElementById('out-payer-name').textContent = currentOrder.payerName;
-      document.getElementById('out-payer-email').textContent = currentOrder.payerEmail;
-      document.getElementById('out-plan').textContent = currentOrder.planName;
-      document.getElementById('out-ref').textContent = `${currentOrder.method.toUpperCase()} (${currentOrder.ref})`;
-      document.getElementById('out-amount').textContent = `$${currentOrder.amount.toFixed(2)} USD`;
-
-      document.getElementById('invoice-output').classList.add('visible');
-      setStatus(`<strong>Verified (${currentOrder.invId}):</strong> Payment confirmed. Invoice is ready for download or to send to <strong>${currentOrder.payerEmail}</strong>.`);
-    }
-
-    function downloadInvoiceFile() {
-      if (!currentOrder || !currentOrder.verified) return;
-      const blob = new Blob([buildInvoiceHTML(currentOrder)], { type: 'text/html' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${currentOrder.invId}-invoice.html`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function emailInvoiceToPayer() {
-      if (!currentOrder || !currentOrder.verified) return;
-      const subject = encodeURIComponent(`Invoice ${currentOrder.invId} — AzureCare Cloud HMS Payment Confirmed`);
-      const body = encodeURIComponent(
-        `Hello ${currentOrder.payerName},\n\n` +
-        `Your payment has been confirmed.\n` +
-        `Invoice #: ${currentOrder.invId}\n` +
-        `Date: ${currentOrder.date}\n` +
-        `Plan: ${currentOrder.planName}\n` +
-        `Amount Paid: $${currentOrder.amount.toFixed(2)} USD\n` +
-        `Reference: ${currentOrder.ref}\n` +
-        `Received By: AzureCare Cloud Settlement\n\n` +
-        `Thank you.`
-      );
-      window.location.href = `mailto:${encodeURIComponent(currentOrder.payerEmail)}?subject=${subject}&body=${body}`;
-    }
+    toggleMethodFields();
   </script>
 
 
 
-
-<div id="processorCheckoutAction" style="display:none;margin:14px auto;max-width:960px;padding:14px 18px;border-radius:10px;border:1px solid rgba(56,189,248,0.35);background:rgba(14,165,233,0.12);color:#e2e8f0;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-  <div style="font-size:13px;line-height:1.45;">
-    <strong style="color:#f8fafc;">Instant Card Checkout Ready</strong> — Complete your payment on the processor checkout page, then return with your reference for verification.
-  </div>
-  <a id="processorCheckoutLink" href="#" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:9px 16px;border-radius:8px;background:#0284c7;color:#ffffff;font-weight:600;font-size:13px;text-decoration:none;">Proceed to Card Checkout</a>
-</div>
-
-<div id="cardToBankBox" style="margin:28px auto 12px;max-width:960px;padding:20px;border:1px solid rgba(148,163,184,0.22);border-radius:12px;background:#0f172a;color:#e2e8f0;">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-    <strong style="font-size:15px;color:#f8fafc;">Card-to-Bank &amp; Direct USD Transfer ($510 / $650)</strong>
-    <span style="font-size:12px;background:rgba(16,185,129,0.16);color:#6ee7b7;border:1px solid rgba(16,185,129,0.35);padding:3px 10px;border-radius:999px;font-weight:600;">Direct USD Settlement</span>
-  </div>
-  <p style="margin:0 0 14px;font-size:13px;color:#94a3b8;line-height:1.55;">
-    Fund <strong>$510.00 USD</strong> (6-Month) or <strong>$650.00 USD</strong> (Extended) via debit/credit card transfer (Wise, Remitly, Paysend) or US ACH/Wire to the settlement account below, then submit your transfer reference for verification.
-  </p>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;background:#091120;border:1px solid rgba(148,163,184,0.16);border-radius:10px;padding:14px;font-size:13px;">
-    <div>
-      <div style="color:#94a3b8;font-size:11px;margin-bottom:4px;">Beneficiary Name</div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <code id="c2b-holder" style="color:#f1f5f9;background:transparent;">AzureCare Cloud Settlement</code>
-        <button type="button" onclick="copyField('c2b-holder', this)" style="padding:3px 9px;font-size:11px;border:1px solid rgba(148,163,184,0.3);border-radius:6px;background:#1e293b;color:#e2e8f0;cursor:pointer;">Copy</button>
-      </div>
-    </div>
-    <div>
-      <div style="color:#94a3b8;font-size:11px;margin-bottom:4px;">Receiving Bank &amp; Type</div>
-      <div style="color:#f1f5f9;font-weight:600;padding-top:3px;">Lead Bank &bull; USD Checking</div>
-    </div>
-    <div>
-      <div style="color:#94a3b8;font-size:11px;margin-bottom:4px;">Account Number</div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <code id="c2b-acct" style="color:#f1f5f9;background:transparent;">217267941108</code>
-        <button type="button" onclick="copyField('c2b-acct', this)" style="padding:3px 9px;font-size:11px;border:1px solid rgba(148,163,184,0.3);border-radius:6px;background:#1e293b;color:#e2e8f0;cursor:pointer;">Copy</button>
-      </div>
-    </div>
-    <div>
-      <div style="color:#94a3b8;font-size:11px;margin-bottom:4px;">ABA Routing Number</div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <code id="c2b-routing" style="color:#f1f5f9;background:transparent;">101019644</code>
-        <button type="button" onclick="copyField('c2b-routing', this)" style="padding:3px 9px;font-size:11px;border:1px solid rgba(148,163,184,0.3);border-radius:6px;background:#1e293b;color:#e2e8f0;cursor:pointer;">Copy</button>
-      </div>
-    </div>
-  </div>
-  <div id="c2bCopyStatus" style="margin-top:8px;font-size:12px;color:#38bdf8;min-height:16px;"></div>
-</div>
-<script>
-  function copyField(elId, btn) {
-    const val = document.getElementById(elId)?.textContent?.trim() || "";
-    if (!val) return;
-    navigator.clipboard?.writeText(val).catch(() => {});
-    const status = document.getElementById("c2bCopyStatus");
-    if (status) status.textContent = "Copied: " + val;
-    if (btn) {
-      const prev = btn.textContent;
-      btn.textContent = "Copied";
-      setTimeout(() => { btn.textContent = prev; }, 1200);
-    }
-  }
-</script>
 
 <footer style="margin-top:48px;padding:24px 16px;border-top:1px solid #e2e8f0;text-align:center;font-size:13px;color:#475569;">
   <p style="margin:0 0 8px;"><strong>AzureCare Cloud Infrastructure</strong> &mdash; Managed Azure Hospital Management System (HMS) Infrastructure</p>
@@ -793,11 +563,11 @@ function openLegalModal(type) {
   const content = {
     terms: {
       title: 'Terms of Service',
-      body: '<p><strong>1. Service Scope:</strong> AzureCare Cloud Infrastructure provides managed Microsoft Azure hosting, configuration, security hardening, and maintenance for Hospital Management System (HMS) deployments under the selected $510 (6-Month) or $650 (Extended) subscription tiers.</p><p><strong>2. Billing &amp; Activation:</strong> Subscriptions are billed upfront in USD. Provisioning and server allocation begin upon verified payment confirmation.</p><p><strong>3. Acceptable Use:</strong> Clients agree to comply with Microsoft Azure terms of service and applicable healthcare data protection laws.</p><p><strong>4. Contact:</strong> For technical or billing support, contact <a href="mailto:billing@azurecare-infra.example">billing@azurecare-infra.example</a>.</p>'
+      body: '<p><strong>1. Service Scope:</strong> AzureCare Cloud Infrastructure provides managed Microsoft Azure hosting, configuration, security hardening, and maintenance for Hospital Management System (HMS) deployments under the selected 6-Month ($510 USD) or Annual ($650 USD) plan.</p><p><strong>2. Billing &amp; Activation:</strong> Subscriptions are billed upfront in USD. Provisioning and server allocation begin upon verified payment confirmation.</p><p><strong>3. Acceptable Use:</strong> Clients agree to comply with Microsoft Azure terms of service and applicable healthcare data protection laws.</p><p><strong>4. Contact:</strong> For technical or billing support, contact <a href="mailto:billing@azurecare-infra.example">billing@azurecare-infra.example</a>.</p>'
     },
     privacy: {
       title: 'Privacy Notice',
-      body: '<p><strong>1. Data Collected:</strong> We collect only the payer name, email address, selected subscription plan, and payment transaction reference required to issue invoices and provision your Azure HMS environment.</p><p><strong>2. Payment Security:</strong> Card-funded bank transfers are processed via the payer's chosen transfer service (such as Wise, Remitly, or Paysend) directly into our receiving bank account. We never store raw credit or debit card numbers on our servers.</p><p><strong>3. Data Sharing:</strong> Customer billing information is never sold or shared with third parties except payment processors and email delivery providers strictly necessary to fulfill your subscription.</p><p><strong>4. Contact:</strong> Privacy inquiries may be sent to <a href="mailto:billing@azurecare-infra.example">billing@azurecare-infra.example</a>.</p>'
+      body: '<p><strong>1. Data Collected:</strong> We collect the payer name, email address, selected subscription plan, and payment transaction reference needed to verify payment and provision your Azure HMS environment.</p><p><strong>2. Payment Security:</strong> Card payments are processed through Flutterwave checkout, and bank transfers are sent directly to the displayed receiving account. We never store raw credit or debit card numbers on our servers.</p><p><strong>3. Data Sharing:</strong> Customer billing information is never sold or shared with third parties except payment processors and email delivery providers strictly necessary to fulfill your subscription.</p><p><strong>4. Contact:</strong> Privacy inquiries may be sent to <a href="mailto:billing@azurecare-infra.example">billing@azurecare-infra.example</a>.</p>'
     },
     refund: {
       title: 'Refund Policy',

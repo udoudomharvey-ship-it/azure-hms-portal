@@ -1,7 +1,34 @@
+const DEFAULT_FROM_EMAIL = "onboarding@resend.dev";
+const RECEIVING_ACCOUNT = "Server Subscription portal / Harvey Udoudom — Lead Bank USD account 217267941108";
+const TIERS = {
+  510: {
+    planName: "Azure HMS Standard (6-Month Plan)",
+    checkoutUrl: "https://flutterwave.com/pay/fqpsjqntsevk"
+  },
+  650: {
+    planName: "Azure HMS Annual Plan",
+    checkoutUrl: "https://flutterwave.com/pay/kxybvqwdjxr3"
+  }
+};
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+function validEmail(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || ""));
+}
+
 export default {
   async fetch(request, env) {
     const corsHeaders = {
-      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "https://udoudomharvey-ship-it.github.io",
       "Access-Control-Allow-Methods": "POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type, Authorization"
     };
@@ -27,52 +54,55 @@ export default {
         headers: { ...corsHeaders, "Content-Type": "application/json" }
       });
     }
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+      return new Response(JSON.stringify({ error: "Invalid JSON body" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      });
+    }
 
     if (url.pathname === "/api/processor-session") {
-      const { invId, planName, amount, payerName, payerEmail, method, ref } = payload;
-      const numericAmount = Number(amount);
-      const allowedAmounts = [510, 650];
-      if (!allowedAmounts.includes(numericAmount)) {
+      const numericAmount = Number(payload.amount);
+      const tier = TIERS[numericAmount];
+      if (!tier) {
         return new Response(JSON.stringify({ error: "Invalid subscription tier amount" }), {
           status: 400,
           headers: { ...corsHeaders, "Content-Type": "application/json" }
         });
       }
 
-      const tierUrl =
-        numericAmount === 650
-          ? (env.PROCESSOR_CHECKOUT_URL_650 || env.PROCESSOR_CHECKOUT_URL || "")
-          : (env.PROCESSOR_CHECKOUT_URL_510 || env.PROCESSOR_CHECKOUT_URL || "");
+      const checkoutUrl = numericAmount === 650
+        ? (env.PROCESSOR_CHECKOUT_URL_650 || tier.checkoutUrl)
+        : (env.PROCESSOR_CHECKOUT_URL_510 || tier.checkoutUrl);
 
       return new Response(JSON.stringify({
         ok: true,
-        invId: invId || ("INV-" + Date.now().toString().slice(-6)),
-        planName: planName || "",
+        invId: payload.invId || ("INV-" + Date.now().toString().slice(-6)),
+        planName: tier.planName,
         amount: numericAmount,
-        payerName: payerName || "",
-        payerEmail: payerEmail || "",
-        method: method || "transfer",
-        ref: ref || "",
-        checkoutUrl: tierUrl || null,
-        settlement: {
-          beneficiary: "AzureCare Cloud Settlement",
-          bank: "Lead Bank",
-          account: "217267941108",
-          routing: "101019644"
-        }
+        checkoutUrl
       }), {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" }
       });
     }
 
-if (url.pathname === "/api/notify-owner") {
-      const { invId, planName, amount, payerName, payerEmail, adminEmail, method, ref } = payload;
-      const toAddress = adminEmail || env.DEFAULT_OWNER_EMAIL;
-
-      if (!toAddress || !invId || !amount) {
+    if (url.pathname === "/api/notify-owner") {
+      const { invId, amount, payerName, payerEmail, method, ref } = payload;
+      const numericAmount = Number(amount);
+      const tier = TIERS[numericAmount];
+      const paymentMethod = String(method || "").toLowerCase();
+      const invoiceId = String(invId || "").trim();
+      const reference = String(ref || "").trim();
+      if (!tier || !/^[A-Za-z0-9._-]{1,80}$/.test(invoiceId) || !String(payerName || "").trim() || !validEmail(payerEmail) || !reference || !["transfer", "card"].includes(paymentMethod)) {
         return new Response(JSON.stringify({ error: "Missing required fields" }), {
           status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
+      }
+      if (!env.DEFAULT_OWNER_EMAIL || !env.RESEND_API_KEY) {
+        return new Response(JSON.stringify({ error: "Owner email service is not configured" }), {
+          status: 503,
           headers: { ...corsHeaders, "Content-Type": "application/json" }
         });
       }
@@ -84,17 +114,17 @@ if (url.pathname === "/api/notify-owner") {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          from: env.FROM_EMAIL,
-          to: [toAddress],
-          subject: `Verify Payment ${invId} — $${Number(amount).toFixed(2)} USD`,
+          from: env.FROM_EMAIL || DEFAULT_FROM_EMAIL,
+          to: [env.DEFAULT_OWNER_EMAIL],
+          subject: `Verify Payment ${invoiceId} — $${numericAmount.toFixed(2)} USD`,
           html: `
             <h3>Payment Verification Required</h3>
-            <p><strong>Invoice ID:</strong> ${invId}</p>
-            <p><strong>Plan:</strong> ${planName}</p>
-            <p><strong>Amount:</strong> $${Number(amount).toFixed(2)} USD</p>
-            <p><strong>Payer:</strong> ${payerName} (${payerEmail})</p>
-            <p><strong>Method / Reference:</strong> ${String(method).toUpperCase()} — ${ref}</p>
-            <p><strong>Receiving Account:</strong> Server Subscription portal(Harvey Udoudom) — Lead Bank (217267941108)</p>
+            <p><strong>Invoice ID:</strong> ${escapeHtml(invoiceId)}</p>
+            <p><strong>Plan:</strong> ${escapeHtml(tier.planName)}</p>
+            <p><strong>Amount:</strong> $${numericAmount.toFixed(2)} USD</p>
+            <p><strong>Payer Name / Email:</strong> ${escapeHtml(payerName)} (${escapeHtml(payerEmail)})</p>
+            <p><strong>Method / Reference:</strong> ${escapeHtml(paymentMethod.toUpperCase())} — ${escapeHtml(reference)}</p>
+            <p><strong>Receiving Account:</strong> ${escapeHtml(RECEIVING_ACCOUNT)}</p>
           `
         })
       });
@@ -123,10 +153,21 @@ if (url.pathname === "/api/notify-owner") {
         });
       }
 
-      const { invId, date, planName, amount, payerName, payerEmail, method, ref } = payload;
-      if (!payerEmail || !invId || !amount) {
+      const { invId, date, payerName, payerEmail, method, ref } = payload;
+      const numericAmount = Number(payload.amount);
+      const tier = TIERS[numericAmount];
+      const paymentMethod = String(method || "").toLowerCase();
+      const invoiceId = String(invId || "").trim();
+      const reference = String(ref || "").trim();
+      if (!tier || !/^[A-Za-z0-9._-]{1,80}$/.test(invoiceId) || !String(payerName || "").trim() || !validEmail(payerEmail) || !reference || !["transfer", "card"].includes(paymentMethod)) {
         return new Response(JSON.stringify({ error: "Missing invoice fields" }), {
           status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
+      }
+      if (!env.RESEND_API_KEY) {
+        return new Response(JSON.stringify({ error: "Receipt email service is not configured" }), {
+          status: 503,
           headers: { ...corsHeaders, "Content-Type": "application/json" }
         });
       }
@@ -138,20 +179,20 @@ if (url.pathname === "/api/notify-owner") {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          from: env.FROM_EMAIL,
+          from: env.FROM_EMAIL || DEFAULT_FROM_EMAIL,
           to: [payerEmail],
-          subject: `Invoice ${invId} — Payment Confirmed (${planName})`,
+          subject: `Official Payment Receipt ${invoiceId} — ${tier.planName}`,
           html: `
-            <h2>PAYMENT INVOICE — CONFIRMED</h2>
-            <p><strong>Invoice #:</strong> ${invId} | <strong>Date:</strong> ${date}</p>
-            <p><strong>Billed To:</strong> ${payerName} (${payerEmail})</p>
-            <p><strong>Receiving Account:</strong> Server Subscription portal(Harvey Udoudom) — Lead Bank (217267941108)</p>
+            <h2>OFFICIAL PAYMENT RECEIPT — VERIFIED</h2>
+            <p><strong>Receipt #:</strong> ${escapeHtml(invoiceId)} | <strong>Date:</strong> ${escapeHtml(date || new Date().toISOString().slice(0, 10))}</p>
+            <p><strong>Paid By:</strong> ${escapeHtml(payerName)} (${escapeHtml(payerEmail)})</p>
+            <p><strong>Receiving Account:</strong> ${escapeHtml(RECEIVING_ACCOUNT)}</p>
             <table border="1" cellpadding="10" cellspacing="0" width="100%" style="border-collapse:collapse;margin-top:12px;">
               <tr><th align="left">Plan</th><th align="left">Method / Ref</th><th align="right">Amount</th></tr>
               <tr>
-                <td>${planName}</td>
-                <td>${String(method).toUpperCase()} — ${ref}</td>
-                <td align="right">$${Number(amount).toFixed(2)} USD</td>
+                <td>${escapeHtml(tier.planName)}</td>
+                <td>${escapeHtml(paymentMethod.toUpperCase())} — ${escapeHtml(reference)}</td>
+                <td align="right">$${numericAmount.toFixed(2)} USD</td>
               </tr>
             </table>
           `
